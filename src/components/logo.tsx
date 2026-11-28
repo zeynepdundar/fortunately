@@ -21,7 +21,17 @@ export function LogoMark({
       aria-label={title}
       aria-hidden={title ? undefined : true}
     >
-      <rect width="120" height="120" rx="28" fill="#16161a" />
+      {/* A thin ring keeps the dark tile visible on dark backgrounds. */}
+      <rect
+        x="2"
+        y="2"
+        width="116"
+        height="116"
+        rx="27"
+        fill="#16161a"
+        stroke="#3a3a42"
+        strokeWidth="4"
+      />
       <circle cx="40" cy="44" r="8" fill={LOGO_ACCENT} />
       <path
         d="M68 47 q10 -11 20 0"
