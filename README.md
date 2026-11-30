@@ -50,19 +50,14 @@ Requires Node 22+ and pnpm.
 
 ```bash
 pnpm install
-cp .env.example .env.local   # fill in DATABASE_URL etc.
-pnpm db:migrate
+cp .env.example .env.local   # optional: DATABASE_URL (Neon or any Postgres)
+pnpm db:migrate   # only with DATABASE_URL
 pnpm dev
 ```
 
-| Script                                               | What it does                                                          |
-| ---------------------------------------------------- | --------------------------------------------------------------------- |
-| `pnpm dev`                                           | Dev server on http://localhost:3000                                   |
-| `pnpm lint` / `pnpm typecheck` / `pnpm format:check` | Static checks                                                         |
-| `pnpm test`                                          | Unit tests (Vitest)                                                   |
-| `pnpm e2e`                                           | End-to-end tests (Playwright)                                         |
-| `pnpm db:generate` / `pnpm db:migrate`               | Drizzle migrations                                                    |
-| `pnpm eval --model ollama:qwen3:8b`                  | Run the eval set (free with Ollama; Anthropic or OpenAI use your key) |
+Without `DATABASE_URL` the analysis still works, but nothing is saved: Postings, Insights and Profile need the database.
+
+Tests, migrations, evals and the other scripts: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Run with a free local model (Ollama)
 
