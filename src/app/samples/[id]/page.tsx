@@ -9,12 +9,13 @@ import { RequirementRow } from "@/components/requirement-row";
 import { DEFAULT_CRITERIA } from "@/lib/criteria/config";
 import { evaluatePosting } from "@/lib/criteria/engine";
 import { loadSampleResult, SAMPLE_PROFILE } from "@/lib/sample-results";
+import { Page } from "@/components/page";
 
 export const metadata: Metadata = { title: "Sample analysis — Fortunately" };
 
 export default function SamplePage({ params }: PageProps<"/samples/[id]">) {
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-6 py-10">
+    <Page>
       <Suspense
         fallback={
           <div className="h-96 animate-pulse rounded-lg bg-neutral-100 dark:bg-neutral-900" />
@@ -22,7 +23,7 @@ export default function SamplePage({ params }: PageProps<"/samples/[id]">) {
       >
         <SampleView params={params} />
       </Suspense>
-    </main>
+    </Page>
   );
 }
 

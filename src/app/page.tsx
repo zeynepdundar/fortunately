@@ -3,6 +3,7 @@ import { HowItWorks } from "@/components/how-it-works";
 import { DEFAULT_CRITERIA } from "@/lib/criteria/config";
 import { evaluatePosting } from "@/lib/criteria/engine";
 import { loadSampleResults, SAMPLE_PROFILE } from "@/lib/sample-results";
+import { Page } from "@/components/page";
 
 const REPO = "https://github.com/zeynepdundar/fortunately";
 
@@ -31,7 +32,7 @@ export default async function Home() {
   const samples = await loadSampleResults();
 
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-16 px-6 py-20">
+    <Page spacious className="flex flex-col gap-16">
       <section className="flex flex-col gap-6">
         <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">
           Turn every &ldquo;Unfortunately&rdquo; into a
@@ -153,6 +154,6 @@ export default async function Home() {
           </a>
         </div>
       </section>
-    </main>
+    </Page>
   );
 }

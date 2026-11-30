@@ -15,6 +15,7 @@ import { getCriteria, getProfile } from "@/lib/persistence/profile";
 import type { PostingFacts } from "@/lib/schemas";
 import { countVerdicts } from "@/lib/stored-matches";
 import { readWorkspaceId } from "@/lib/persistence/workspace";
+import { Page } from "@/components/page";
 
 export const metadata: Metadata = { title: "Analysis — Fortunately" };
 
@@ -22,7 +23,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export default function AnalysisPage({ params }: PageProps<"/analyses/[id]">) {
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-6 py-10">
+    <Page>
       <Suspense
         fallback={
           <div className="h-96 animate-pulse rounded-lg bg-neutral-100 dark:bg-neutral-900" />
@@ -30,7 +31,7 @@ export default function AnalysisPage({ params }: PageProps<"/analyses/[id]">) {
       >
         <AnalysisView params={params} />
       </Suspense>
-    </main>
+    </Page>
   );
 }
 

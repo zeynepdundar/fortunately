@@ -13,12 +13,13 @@ import {
 import { listLatestAnalyses } from "@/lib/persistence/postings";
 import { getCriteria, getProfile } from "@/lib/persistence/profile";
 import { readWorkspaceId } from "@/lib/persistence/workspace";
+import { Page } from "@/components/page";
 
 export const metadata: Metadata = { title: "Postings — Fortunately" };
 
 export default function PostingsPage() {
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-6 py-10">
+    <Page>
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Postings</h1>
         <p className="mt-1 text-sm text-neutral-500">
@@ -33,7 +34,7 @@ export default function PostingsPage() {
       >
         <PostingsLoader />
       </Suspense>
-    </main>
+    </Page>
   );
 }
 

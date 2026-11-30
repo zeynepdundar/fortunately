@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import { SettingsForm } from "./settings-form";
+import { Page } from "@/components/page";
 
 export const metadata: Metadata = { title: "Settings — Fortunately" };
 
 export default function SettingsPage() {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 px-6 py-10">
+    <Page width="form">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Settings</h1>
         <p className="mt-1 text-sm text-neutral-500">
@@ -13,6 +14,6 @@ export default function SettingsPage() {
         </p>
       </div>
       <SettingsForm />
-    </main>
+    </Page>
   );
 }

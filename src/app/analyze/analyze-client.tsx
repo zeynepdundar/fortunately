@@ -17,6 +17,7 @@ import type { SamplePosting } from "@/lib/samples";
 import { CheckedMatches, Extraction } from "@/lib/schemas";
 import { useHydrated } from "@/lib/use-hydrated";
 import { useSettings } from "@/stores/settings";
+import { Page } from "@/components/page";
 
 export function AnalyzeClient({ samples }: { samples: SamplePosting[] }) {
   const [posting, setPosting] = useState("");
@@ -132,7 +133,7 @@ export function AnalyzeClient({ samples }: { samples: SamplePosting[] }) {
   }
 
   return (
-    <main className="mx-auto grid w-full max-w-6xl flex-1 gap-8 px-6 py-10 lg:grid-cols-2">
+    <Page width="wide" className="grid gap-8 lg:grid-cols-2">
       <form onSubmit={onSubmit} className="flex flex-col gap-4">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">
@@ -305,6 +306,6 @@ export function AnalyzeClient({ samples }: { samples: SamplePosting[] }) {
             </p>
           )}
       </section>
-    </main>
+    </Page>
   );
 }

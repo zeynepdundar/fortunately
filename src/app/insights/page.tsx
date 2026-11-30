@@ -8,12 +8,13 @@ import { buildInsights, MIN_REJECTIONS, type Insights } from "@/lib/insights";
 import { listLatestAnalyses } from "@/lib/persistence/postings";
 import { getProfile } from "@/lib/persistence/profile";
 import { readWorkspaceId } from "@/lib/persistence/workspace";
+import { Page } from "@/components/page";
 
 export const metadata: Metadata = { title: "Insights — Fortunately" };
 
 export default function InsightsPage() {
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-6 py-10">
+    <Page>
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Insights</h1>
         <p className="mt-1 text-sm text-neutral-500">
@@ -28,7 +29,7 @@ export default function InsightsPage() {
       >
         <InsightsLoader />
       </Suspense>
-    </main>
+    </Page>
   );
 }
 
