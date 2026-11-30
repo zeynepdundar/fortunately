@@ -4,29 +4,28 @@
 
 > Turn every "Unfortunately" into a "Fortunately". AI job-fit copilot.
 
-Paste a job posting (or its link). Fortunately streams out the requirements as they are extracted, matches each one to your CV with the **exact CV line that proves it**, and shows which skills you are missing across all the roles you look at.
+Paste a job posting. Fortunately streams out the requirements as they are extracted, matches each one to your CV with the **exact CV line that proves it**, ranks your postings by the must-haves you meet and shows which skills you miss most across them.
 
 <p align="center"><img src="docs/demo.gif" width="800" alt="Screen recording: a sample posting is analysed, its requirements stream in, they are matched to a CV and the result page shows 3 of 6 must-haves met with the cited CV lines."></p>
 
-**Status:** work in progress — MVP target: December 2026. Live demo: `fortunately.vercel.app` (coming soon).
+**Status:** MVP in progress (target: December 2026). Live: [fortunately.vercel.app](https://fortunately.vercel.app) — bring your own key, or run it locally for free with Ollama.
 
-## Features (MVP)
+## Features
 
-- **Posting input** — paste text or a URL (scraped to clean markdown with Firecrawl).
-- **Live requirement extraction** — must-have / nice-to-have, technology, years of experience, rendered as they stream (generative UI).
-- **Evidence-backed matching** — Met / Partial / Missing per requirement, citing CV line numbers. Citations are verified in code: a cited line that does not exist downgrades the verdict to Missing. No invented evidence.
-- **Gap dashboard** — the most requested skills you lack, across postings.
-- **Agent trace panel** — every step and tool call with tokens, cost and latency.
-- **Evals** — 25 labelled synthetic postings; extraction precision / recall / F1 per model (table below).
+- **Live requirement extraction** — must-have or nice-to-have, technologies, years of experience, plus the job's country, work mode and relocation support, rendered as they stream.
+- **Evidence-backed matching** — Met / Partial / Missing per requirement, citing CV line numbers. The model only cites line numbers and the quotes are printed from your stored CV; a cited line that does not exist downgrades the verdict to Missing.
+- **Your preferences** — relocation, target countries, accepted work modes and how many missing must-haves you accept. Postings are ranked by must-haves met; the rules are plain code, not a model.
+- **Application tracking** — New, Applied, Interview, Offer, Rejected or Skipped per posting, so the list stays a short "to decide" queue.
+- **Insights** — the must-haves you miss most, where the jobs are and how many offer relocation.
+- **Evals** — 25 labelled synthetic postings scored for extraction precision, recall and F1 (below).
 - **Bring your own key** — Anthropic or OpenAI. Your key stays in your browser session and is sent per request; it is never stored or logged.
-- **Free local mode** — run open models with [Ollama](https://ollama.com) on your machine, no key needed (local development only).
+- **Free local mode** — run open models with [Ollama](https://ollama.com) on your machine, no key needed.
+
+Planned after the MVP: posting URLs as input, a trace panel per analysis, Excel export.
 
 ## Eval results
 
-<!-- eval:start -->
-
-_Not run yet._
-<!-- eval:end -->
+`qwen3:8b` (local, via Ollama) with prompt `extract-v8` on 25 cases: **F1 95%** (precision 100%, recall 91%), every must-have found, median 21 s per posting. The full table, per prompt version, and how it is scored: [evals/README.md](evals/README.md).
 
 ## Stack
 
@@ -43,14 +42,14 @@ pnpm db:migrate
 pnpm dev
 ```
 
-| Script                                               | What it does                                       |
-| ---------------------------------------------------- | -------------------------------------------------- |
-| `pnpm dev`                                           | Dev server on http://localhost:3000                |
-| `pnpm lint` / `pnpm typecheck` / `pnpm format:check` | Static checks                                      |
-| `pnpm test`                                          | Unit tests (Vitest)                                |
-| `pnpm e2e`                                           | End-to-end tests (Playwright)                      |
-| `pnpm db:generate` / `pnpm db:migrate`               | Drizzle migrations                                 |
-| `pnpm eval`                                          | Run the eval set (uses your API key, costs tokens) |
+| Script                                               | What it does                                                          |
+| ---------------------------------------------------- | --------------------------------------------------------------------- |
+| `pnpm dev`                                           | Dev server on http://localhost:3000                                   |
+| `pnpm lint` / `pnpm typecheck` / `pnpm format:check` | Static checks                                                         |
+| `pnpm test`                                          | Unit tests (Vitest)                                                   |
+| `pnpm e2e`                                           | End-to-end tests (Playwright)                                         |
+| `pnpm db:generate` / `pnpm db:migrate`               | Drizzle migrations                                                    |
+| `pnpm eval --model ollama:qwen3:8b`                  | Run the eval set (free with Ollama; Anthropic or OpenAI use your key) |
 
 ## Run with a free local model (Ollama)
 
