@@ -3,7 +3,7 @@ import { formatForPrompt, type CvLine } from "@/lib/cv";
 import { MatchBatch, type Requirement } from "@/lib/schemas";
 
 /** Bump when the instructions change, so eval results stay comparable. */
-export const MATCH_PROMPT_VERSION = "match-v1";
+export const MATCH_PROMPT_VERSION = "match-v2";
 
 export const MATCH_INSTRUCTIONS = `You compare a candidate's CV with the requirements of a job posting.
 The CV lines are numbered as "N| text". Requirements are numbered as "[i]".
@@ -17,7 +17,12 @@ Return exactly one match per requirement, in the same order, with:
 - For a requirement marked "one of", the CV needs only one of the listed technologies.
 - Years: work them out from the dates in the CV ("2020 to 2023" is 3 years; "present" means today).
 - evidenceLines: the numbers of the CV lines that support the verdict. Required for "met" and "partial", empty for "missing". Cite only lines that really support it; never invent a number.
-- rationale: one short sentence explaining the verdict.`;
+- rationale: one short sentence saying what the cited line shows.
+
+EVIDENCE RULES
+- A cited line must itself show what the requirement asks for. A line about a related but different topic is not evidence: unit tests are not end-to-end tests, leading a team is not hiring for it, a design degree is not a computer science degree.
+- "met" needs a line that describes work done or a qualification held. A line from the summary or the skills list alone supports at most "partial".
+- Cite the most specific line. If no line shows the requirement itself, the verdict is "missing", even when the CV is close.`;
 
 /** "[3] must · technology · one of: vite, webpack · 5+ years — Strong knowledge of build tools" */
 export function formatRequirements(requirements: Requirement[]): string {
