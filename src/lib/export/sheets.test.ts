@@ -59,22 +59,8 @@ const input = () => {
       { status: "applied" },
     ),
   ];
-  const details = new Map([
-    [
-      "a",
-      {
-        texts: ["4+ years of React", "Kubernetes", "GraphQL"],
-        evidence: [
-          [{ n: 7, text: "Built React apps" }],
-          [],
-          [{ n: 9, text: "Apollo" }],
-        ],
-      },
-    ],
-  ]);
   return {
     analyses,
-    details,
     profile: EMPTY_PROFILE,
     config: DEFAULT_CRITERIA,
     baseUrl: "https://example.test",
@@ -100,22 +86,43 @@ describe("buildSheets", () => {
     expect(row("b")[header.indexOf("Status")]).toBe("Applied");
   });
 
-  it("counts each technology once per posting, must over nice, worst verdict", () => {
-    const [, common] = buildSheets(input());
+  it("groups technologies Missing, Partial, Met, most requested first, skipped included", () => {
+    const base = input();
+    const skipped = analysis("c", [[req("must", ["kubernetes"]), "missing"]], {
+      status: "skipped",
+      company: "Skipco",
+    });
+    const [, common] = buildSheets({
+      ...base,
+      analyses: [...base.analyses, skipped],
+    });
     expect(common.rows).toEqual([
-      ["kubernetes", 2, 1, 1, 0, 0, 2],
-      ["react", 2, 2, 0, 1, 1, 0],
-      ["graphql", 1, 0, 1, 0, 1, 0],
+      ["kubernetes", 3, "Missing", "Acme, Skipco", 2, 1],
+      ["graphql", 1, "Partial", "Acme", 0, 1],
+      ["react", 2, "Met", "Acme", 2, 0],
     ]);
   });
 
-  it("lists every requirement with its verdict and cited CV lines", () => {
-    const [, , requirements] = buildSheets(input());
-    expect(requirements.rows).toHaveLength(5);
-    const first = requirements.rows[0];
-    expect(first[2]).toBe("4+ years of React");
-    expect(first[8]).toBe("Met");
-    expect(first[9]).toBe("L7: Built React apps");
+  it("puts must-haves before more frequent nice-to-haves within a group", () => {
+    const [, common] = buildSheets({
+      ...input(),
+      analyses: [
+        analysis("x", [
+          [req("nice", ["graphql"]), "missing"],
+          [req("must", ["kubernetes"]), "missing"],
+        ]),
+        analysis("y", [[req("nice", ["graphql"]), "missing"]]),
+      ],
+    });
+    expect(common.rows.map((r) => r[0])).toEqual(["kubernetes", "graphql"]);
+  });
+
+  it("marks a technology Not matched when no posting asking for it was matched", () => {
+    const [, common] = buildSheets({
+      ...input(),
+      analyses: [analysis("x", [[req("must", ["rust"]), undefined]])],
+    });
+    expect(common.rows).toEqual([["rust", 1, "Not matched", "Acme", 1, 0]]);
   });
 });
 
@@ -129,7 +136,6 @@ describe("toXlsx", () => {
     expect(workbook.worksheets.map((w) => w.name)).toEqual([
       "Postings",
       "Common requirements",
-      "Requirements",
     ]);
     const postings = workbook.getWorksheet("Postings")!;
     expect(postings.getRow(1).getCell(1).value).toBe("Title");

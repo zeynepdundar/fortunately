@@ -1,7 +1,7 @@
 import ExcelJS from "exceljs";
 import type { Sheet } from "./sheets";
 
-/** Write the sheets as an .xlsx workbook: bold, frozen header row, filters, wrapped evidence. */
+/** Write the sheets as an .xlsx workbook: bold, frozen header row, filters, wrapped long text. */
 export async function toXlsx(sheets: Sheet[]): Promise<Buffer> {
   const workbook = new ExcelJS.Workbook();
   workbook.creator = "Fortunately";

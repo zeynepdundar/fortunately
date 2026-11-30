@@ -8,12 +8,6 @@ import {
 } from "@/lib/criteria/postings-list";
 import { normalizeSkill } from "@/lib/skills";
 
-/** Requirement texts and cited CV lines of one analysis, in requirement order. */
-export type AnalysisDetails = {
-  texts: string[];
-  evidence: { n: number; text: string }[][];
-};
-
 export type Cell = string | number | Date | null;
 export type Sheet = {
   name: string;
@@ -31,7 +25,6 @@ const RELOCATION = {
   no: "Not offered",
   not_stated: "Not stated",
 } as const;
-const VERDICT = { met: "Met", partial: "Partial", missing: "Missing" } as const;
 
 const SECTION: Record<string, string> = {
   shown: "To decide",
@@ -41,16 +34,14 @@ const SECTION: Record<string, string> = {
   closed: "Closed",
 };
 
-/** The three sheets of the Excel export: Postings, Common requirements and Requirements. */
+/** The two sheets of the Excel export: Postings and Common requirements. */
 export function buildSheets({
   analyses,
-  details,
   profile,
   config,
   baseUrl,
 }: {
   analyses: ListedAnalysis[];
-  details: Map<string, AnalysisDetails>;
   profile: Profile;
   config: CriteriaConfig;
   baseUrl: string;
@@ -114,22 +105,39 @@ export function buildSheets({
     }),
   };
 
-  // Common requirements: one row per skill (alternatives kept together), one count per posting.
-  type SkillRow = {
-    skill: string;
-    postings: number;
-    must: number;
-    nice: number;
-    met: number;
-    partial: number;
-    missing: number;
-  };
+  return [postings, commonRequirements(analyses)];
+}
+
+type Verdict = "met" | "partial" | "missing";
+const STATUS_ORDER = ["missing", "partial", "met", "unmatched"] as const;
+type Status = (typeof STATUS_ORDER)[number];
+const STATUS_LABEL_EXPORT: Record<Status, string> = {
+  missing: "Missing",
+  partial: "Partial",
+  met: "Met",
+  unmatched: "Not matched",
+};
+const BEST: Record<Verdict, number> = { missing: 0, partial: 1, met: 2 };
+
+type SkillRow = {
+  skill: string;
+  postings: number;
+  must: number;
+  nice: number;
+  askedBy: string[];
+  /** Best verdict across postings: the CV proving it once means you have it. */
+  best?: Verdict;
+};
+
+/**
+ * One row per technology across every posting, skipped ones included: how often it is
+ * asked, by whom, and whether your CV proves it anywhere. Grouped Missing, Partial, Met;
+ * within a group, most often a must-have first, so the top rows are what to learn next.
+ */
+function commonRequirements(analyses: ListedAnalysis[]): Sheet {
   const skills = new Map<string, SkillRow>();
   for (const a of analyses) {
-    const seen = new Map<
-      string,
-      { row: SkillRow; kind: "must" | "nice"; verdict?: string }
-    >();
+    const seen = new Map<string, "must" | "nice">();
     a.requirements.forEach((r, i) => {
       const named = r.skills
         .map((s) => ({ name: s, key: normalizeSkill(s) }))
@@ -143,100 +151,58 @@ export function buildSheets({
               },
             ]
           : named;
+      const verdict = a.matches[i]?.verdict;
       for (const g of groups) {
-        const row = skills.get(g.key) ?? {
+        const row: SkillRow = skills.get(g.key) ?? {
           skill: g.name,
           postings: 0,
           must: 0,
           nice: 0,
-          met: 0,
-          partial: 0,
-          missing: 0,
+          askedBy: [],
         };
         skills.set(g.key, row);
-        const prev = seen.get(g.key);
-        const verdict = a.matches[i]?.verdict;
-        // Must wins over nice; the worst verdict wins.
-        seen.set(g.key, {
-          row,
-          kind: prev?.kind === "must" || r.kind === "must" ? "must" : "nice",
-          verdict: worst(prev?.verdict, verdict),
-        });
+        // Must wins over nice within one posting.
+        seen.set(g.key, seen.get(g.key) === "must" ? "must" : r.kind);
+        if (verdict && (!row.best || BEST[verdict] > BEST[row.best]))
+          row.best = verdict;
       }
     });
-    for (const { row, kind, verdict } of seen.values()) {
+    for (const [key, kind] of seen) {
+      const row = skills.get(key)!;
       row.postings++;
       row[kind]++;
-      if (verdict === "met" || verdict === "partial" || verdict === "missing")
-        row[verdict]++;
+      const by = a.company ?? a.title;
+      if (!row.askedBy.includes(by)) row.askedBy.push(by);
     }
   }
-  const common: Sheet = {
+
+  const status = (r: SkillRow): Status => r.best ?? "unmatched";
+  return {
     name: "Common requirements",
     columns: [
       { header: "Technology", width: 26 },
       { header: "Postings asking", width: 15 },
+      { header: "Status", width: 12 },
+      { header: "Asked by", width: 40 },
       { header: "As must-have", width: 13 },
       { header: "As nice-to-have", width: 15 },
-      { header: "Met", width: 8 },
-      { header: "Partial", width: 8 },
-      { header: "Missing", width: 9 },
     ],
     rows: [...skills.values()]
       .sort(
         (a, b) =>
+          STATUS_ORDER.indexOf(status(a)) - STATUS_ORDER.indexOf(status(b)) ||
+          // A missing must-have can knock you out; a nice-to-have cannot.
+          b.must - a.must ||
           b.postings - a.postings ||
-          b.missing - a.missing ||
           a.skill.localeCompare(b.skill),
       )
-      .map((s) => [
-        s.skill,
-        s.postings,
-        s.must,
-        s.nice,
-        s.met,
-        s.partial,
-        s.missing,
+      .map((r) => [
+        r.skill,
+        r.postings,
+        STATUS_LABEL_EXPORT[status(r)],
+        r.askedBy.join(", "),
+        r.must,
+        r.nice,
       ]),
   };
-
-  const requirements: Sheet = {
-    name: "Requirements",
-    columns: [
-      { header: "Posting", width: 30 },
-      { header: "Company", width: 18 },
-      { header: "Requirement", width: 50 },
-      { header: "Kind", width: 7 },
-      { header: "Category", width: 12 },
-      { header: "Technologies", width: 24 },
-      { header: "One of", width: 7 },
-      { header: "Years", width: 7 },
-      { header: "Verdict", width: 9 },
-      { header: "CV evidence", width: 60 },
-    ],
-    rows: ordered.flatMap(([, { analysis: a }]) => {
-      const d = details.get(a.analysisId);
-      return a.requirements.map((r, i) => [
-        a.title,
-        a.company,
-        d?.texts[i] ?? null,
-        r.kind === "must" ? "Must" : "Nice",
-        r.category,
-        r.skills.join(", "),
-        r.anyOf && r.skills.length > 1 ? "yes" : null,
-        r.minYears,
-        a.matches[i] ? VERDICT[a.matches[i].verdict] : null,
-        d?.evidence[i]?.map((e) => `L${e.n}: ${e.text}`).join("\n") || null,
-      ]);
-    }),
-  };
-
-  return [postings, common, requirements];
-}
-
-const RANK: Record<string, number> = { met: 0, partial: 1, missing: 2 };
-function worst(a?: string, b?: string): string | undefined {
-  if (!a) return b;
-  if (!b) return a;
-  return RANK[b] > RANK[a] ? b : a;
 }

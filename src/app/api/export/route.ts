@@ -3,7 +3,6 @@ import { DEFAULT_CRITERIA } from "@/lib/criteria/config";
 import { toEngineProfile } from "@/lib/criteria/postings-list";
 import { buildSheets } from "@/lib/export/sheets";
 import { toXlsx } from "@/lib/export/xlsx";
-import { loadExportDetails } from "@/lib/persistence/export";
 import { listLatestAnalyses } from "@/lib/persistence/postings";
 import { getCriteria, getProfile } from "@/lib/persistence/profile";
 import { readWorkspaceId } from "@/lib/persistence/workspace";
@@ -21,10 +20,8 @@ export async function GET(request: Request) {
     getProfile(workspaceId),
     getCriteria(workspaceId),
   ]);
-  const details = await loadExportDetails(analyses.map((a) => a.analysisId));
   const sheets = buildSheets({
     analyses,
-    details,
     profile: toEngineProfile(profile),
     config: criteria?.config ?? DEFAULT_CRITERIA,
     baseUrl: new URL(request.url).origin,
