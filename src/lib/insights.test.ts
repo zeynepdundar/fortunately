@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ListedAnalysis } from "@/lib/criteria/postings-list";
-import { buildInsights } from "./insights";
+import { buildInsights, buildRejections, MIN_REJECTIONS } from "./insights";
 
 type Req = ListedAnalysis["requirements"][number];
 const must = (skills: string[], anyOf = false): Req => ({
@@ -102,5 +102,55 @@ describe("buildInsights", () => {
       { country: null, count: 1, target: false },
     ]);
     expect(insights.relocation).toEqual({ yes: 1, no: 1, not_stated: 1 });
+  });
+});
+
+describe("buildRejections", () => {
+  const rejected = (id: string, reqs: Parameters<typeof posting>[1]) =>
+    posting(id, reqs, { status: "rejected" });
+
+  it("waits for enough rejections before showing a pattern", () => {
+    const result = buildRejections([
+      rejected("a", [[must(["Kubernetes"]), "missing"]]),
+      rejected("b", [[must(["Kubernetes"]), "missing"]]),
+    ]);
+    expect(MIN_REJECTIONS).toBe(3);
+    expect(result).toEqual({ rejected: 2, progressed: 0, gaps: [] });
+  });
+
+  it("counts must-haves not fully proven in rejections, against those that progressed", () => {
+    const result = buildRejections([
+      rejected("a", [
+        [must(["Kubernetes"]), "missing"],
+        [must(["React"]), "met"],
+      ]),
+      rejected("b", [
+        [must(["kubernetes"]), "partial"],
+        [must(["GraphQL"]), "missing"],
+      ]),
+      rejected("c", [
+        [must(["Kubernetes"]), "missing"],
+        [must(["GraphQL"]), "missing"],
+      ]),
+      posting("d", [[must(["GraphQL"]), "missing"]], { status: "interview" }),
+      posting("e", [[must(["Go"]), "missing"]], { status: "offer" }),
+    ]);
+    expect(result.rejected).toBe(3);
+    expect(result.progressed).toBe(2);
+    expect(result.gaps).toEqual([
+      { skill: "Kubernetes", inRejected: 3, inProgressed: 0 },
+      { skill: "GraphQL", inRejected: 2, inProgressed: 1 },
+    ]);
+  });
+
+  it("leaves out single rejections and unmatched postings", () => {
+    const result = buildRejections([
+      rejected("a", [[must(["Rust"]), "missing"]]),
+      rejected("b", [[must(["Go"]), "missing"]]),
+      rejected("c", [[must(["Java"]), "missing"]]),
+      rejected("d", [[must(["Rust"]), undefined]]),
+    ]);
+    expect(result.rejected).toBe(3);
+    expect(result.gaps).toEqual([]);
   });
 });

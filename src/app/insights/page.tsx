@@ -4,7 +4,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { isDbEnabled } from "@/db";
 import { APPLICATION_STATUSES, STATUS_LABEL } from "@/lib/application-status";
-import { buildInsights, type Insights } from "@/lib/insights";
+import { buildInsights, MIN_REJECTIONS, type Insights } from "@/lib/insights";
 import { listLatestAnalyses } from "@/lib/persistence/postings";
 import { getProfile } from "@/lib/persistence/profile";
 import { readWorkspaceId } from "@/lib/persistence/workspace";
@@ -78,6 +78,7 @@ async function InsightsLoader() {
     <div className="flex flex-col gap-8">
       <StatusCounts status={insights.status} />
       <Gaps insights={insights} />
+      <Rejections rejections={insights.rejections} />
       <Countries insights={insights} />
       <Relocation relocation={insights.relocation} />
     </div>
@@ -188,6 +189,57 @@ function Gaps({ insights }: { insights: Insights }) {
                 .concat(
                   ` of ${g.asked} posting${g.asked === 1 ? "" : "s"} that require it`,
                 )}
+            />
+          ))}
+        </ol>
+      )}
+    </section>
+  );
+}
+
+function Rejections({ rejections }: { rejections: Insights["rejections"] }) {
+  const { rejected, progressed, gaps } = rejections;
+  const max = Math.max(0, ...gaps.map((g) => g.inRejected));
+  const plural = (n: number, word: string) =>
+    `${n} ${word}${n === 1 ? "" : "s"}`;
+  return (
+    <section
+      aria-labelledby="rejections-heading"
+      className="flex flex-col gap-3"
+    >
+      <div>
+        <SectionTitle id="rejections-heading">
+          What your rejections have in common
+        </SectionTitle>
+        <p className="mt-1 text-xs text-neutral-500">
+          Must-haves your CV did not fully prove, across{" "}
+          {plural(rejected, "rejection")}, next to the{" "}
+          {plural(progressed, "posting")} that reached Interview or Offer. A
+          pattern, not a cause: a rejection can have many reasons.
+        </p>
+      </div>
+      {rejected < MIN_REJECTIONS ? (
+        <p className="text-sm text-neutral-500">
+          Mark at least {MIN_REJECTIONS} postings as Rejected to see a pattern
+          (you have {rejected}).
+        </p>
+      ) : gaps.length === 0 ? (
+        <p className="text-sm text-neutral-500">
+          No must-have is missing in more than one rejection.
+        </p>
+      ) : (
+        <ol data-testid="rejection-gaps">
+          {gaps.map((g) => (
+            <BarRow
+              key={g.skill}
+              label={g.skill}
+              value={g.inRejected}
+              max={max}
+              detail={`not proven in ${g.inRejected} of ${rejected} rejections${
+                progressed > 0
+                  ? ` · ${g.inProgressed} of ${progressed} that reached Interview or Offer`
+                  : ""
+              }`}
             />
           ))}
         </ol>

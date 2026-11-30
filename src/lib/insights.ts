@@ -32,7 +32,29 @@ export type Insights = {
   gaps: SkillGap[];
   countries: CountryCount[];
   relocation: Record<PostingFacts["relocation"], number>;
+  rejections: RejectionInsights;
 };
+
+export type RejectionGap = {
+  skill: string;
+  /** Rejected postings where this must-have was missing or only partly met. */
+  inRejected: number;
+  /** Postings that reached Interview or Offer where it was missing or only partly met. */
+  inProgressed: number;
+};
+
+export type RejectionInsights = {
+  /** Rejected postings matched against a CV. */
+  rejected: number;
+  /** Interview or Offer postings matched against a CV. */
+  progressed: number;
+  /** Empty until there are at least MIN_REJECTIONS rejections. */
+  gaps: RejectionGap[];
+};
+
+/** Fewer rejections than this say nothing; the section asks for more instead. */
+export const MIN_REJECTIONS = 3;
+const MAX_REJECTION_GAPS = 5;
 
 const MAX_GAPS = 10;
 
@@ -61,43 +83,19 @@ export function buildInsights(
     if (!a.matches.some(Boolean)) continue;
     matchedPostings++;
 
-    // One count per skill per posting, keeping the worst verdict seen for it.
-    const seen = new Map<string, { gap: SkillGap; verdict: string }>();
-    a.requirements.forEach((r, i) => {
-      const verdict = a.matches[i]?.verdict;
-      if (r.kind !== "must" || !verdict) return;
-      const skills = r.skills
-        .map((s) => ({ name: s, key: normalizeSkill(s) }))
-        .filter((s): s is { name: string; key: string } => Boolean(s.key));
-      const groups =
-        r.anyOf && skills.length > 1
-          ? [
-              {
-                key: skills.map((s) => s.key).join("|"),
-                name: skills.map((s) => s.name).join(" / "),
-              },
-            ]
-          : skills;
-      for (const g of groups) {
-        const gap = gaps.get(g.key) ?? {
-          skill: g.name,
-          asked: 0,
-          missing: 0,
-          partial: 0,
-        };
-        gaps.set(g.key, gap);
-        const prev = seen.get(g.key);
-        if (!prev || rank(verdict) > rank(prev.verdict))
-          seen.set(g.key, { gap, verdict });
-      }
-    });
-    for (const { gap, verdict } of seen.values()) {
+    for (const { key, name, verdict } of mustSkillVerdicts(a)) {
+      const gap = gaps.get(key) ?? {
+        skill: name,
+        asked: 0,
+        missing: 0,
+        partial: 0,
+      };
+      gaps.set(key, gap);
       gap.asked++;
       if (verdict === "missing") gap.missing++;
       if (verdict === "partial") gap.partial++;
     }
   }
-
   return {
     postings: counted.length,
     matchedPostings,
@@ -124,8 +122,95 @@ export function buildInsights(
           (a.country ?? "~").localeCompare(b.country ?? "~"),
       ),
     relocation,
+    rejections: buildRejections(analyses),
   };
 }
 
 const rank = (verdict: string) =>
   verdict === "missing" ? 2 : verdict === "partial" ? 1 : 0;
+
+type SkillVerdict = { key: string; name: string; verdict: string };
+
+/**
+ * The must-have skills of one CV-matched posting with their worst verdict: one entry per
+ * skill (alternatives such as "Vue / Angular" stay together), so a skill counts once.
+ */
+function mustSkillVerdicts(a: ListedAnalysis): SkillVerdict[] {
+  const seen = new Map<string, SkillVerdict>();
+  a.requirements.forEach((r, i) => {
+    const verdict = a.matches[i]?.verdict;
+    if (r.kind !== "must" || !verdict) return;
+    const skills = r.skills
+      .map((s) => ({ name: s, key: normalizeSkill(s) }))
+      .filter((s): s is { name: string; key: string } => Boolean(s.key));
+    const groups =
+      r.anyOf && skills.length > 1
+        ? [
+            {
+              key: skills.map((s) => s.key).join("|"),
+              name: skills.map((s) => s.name).join(" / "),
+            },
+          ]
+        : skills;
+    for (const g of groups) {
+      const prev = seen.get(g.key);
+      if (!prev || rank(verdict) > rank(prev.verdict))
+        seen.set(g.key, { ...g, verdict });
+    }
+  });
+  return [...seen.values()];
+}
+
+/**
+ * What rejected postings have in common: must-haves the CV did not fully prove, counted
+ * across Rejected postings and, for contrast, across postings that reached Interview or Offer.
+ * A pattern, not a cause: a rejection can have many reasons.
+ */
+export function buildRejections(analyses: ListedAnalysis[]): RejectionInsights {
+  const matched = analyses.filter((a) => a.matches.some(Boolean));
+  const rejected = matched.filter((a) => a.status === "rejected");
+  const progressed = matched.filter(
+    (a) => a.status === "interview" || a.status === "offer",
+  );
+  if (rejected.length < MIN_REJECTIONS)
+    return {
+      rejected: rejected.length,
+      progressed: progressed.length,
+      gaps: [],
+    };
+
+  const gaps = new Map<string, RejectionGap>();
+  const count = (
+    group: ListedAnalysis[],
+    field: "inRejected" | "inProgressed",
+  ) => {
+    for (const a of group)
+      for (const { key, name, verdict } of mustSkillVerdicts(a)) {
+        if (verdict === "met") continue;
+        const gap = gaps.get(key) ?? {
+          skill: name,
+          inRejected: 0,
+          inProgressed: 0,
+        };
+        gaps.set(key, gap);
+        gap[field]++;
+      }
+  };
+  count(rejected, "inRejected");
+  count(progressed, "inProgressed");
+
+  return {
+    rejected: rejected.length,
+    progressed: progressed.length,
+    gaps: [...gaps.values()]
+      // A single rejection is an anecdote, not a pattern.
+      .filter((g) => g.inRejected >= 2)
+      .sort(
+        (a, b) =>
+          b.inRejected - a.inRejected ||
+          a.inProgressed - b.inProgressed ||
+          a.skill.localeCompare(b.skill),
+      )
+      .slice(0, MAX_REJECTION_GAPS),
+  };
+}
