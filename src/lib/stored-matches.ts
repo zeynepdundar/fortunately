@@ -7,6 +7,7 @@ export type StoredMatchRow = {
   evidenceLines: number[];
   rationale: string;
   verified: boolean;
+  downgradedFrom?: CheckedMatch["verdict"] | null;
 };
 
 /**
@@ -31,6 +32,10 @@ export function rebuildMatches(
         .map((n) => ({ n, text: textByLine.get(n) ?? "" })),
       rationale: row.rationale,
       verified: row.verified,
+      downgradedFrom:
+        row.downgradedFrom === "met" || row.downgradedFrom === "partial"
+          ? row.downgradedFrom
+          : null,
     };
   });
 }

@@ -139,6 +139,8 @@ export const matches = pgTable("matches", {
   rationale: text("rationale").notNull().default(""),
   /** false = the model cited lines that do not exist; verdict was forced to missing. */
   verified: boolean("verified").notNull(),
+  /** The model's verdict when no cited line named a required technology and it was lowered. */
+  downgradedFrom: verdict("downgraded_from"),
 });
 
 export const traceSpans = pgTable("trace_spans", {

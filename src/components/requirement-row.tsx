@@ -106,6 +106,15 @@ export function RequirementRow({
             {match.rationale && (
               <p className="text-neutral-500">{match.rationale}</p>
             )}
+            {match.downgradedFrom && (
+              <p className="text-amber-700 dark:text-amber-400">
+                None of the cited lines names{" "}
+                {item?.skills?.filter(Boolean).join(", ") || "the technology"},
+                so the model&apos;s{" "}
+                {match.downgradedFrom === "met" ? "Met" : "Partial"} was lowered
+                to {match.verdict === "partial" ? "Partial" : "Missing"}.
+              </p>
+            )}
             {match.verified === false && (
               <p className="text-amber-700 dark:text-amber-400">
                 The model cited a CV line that does not exist, so this was

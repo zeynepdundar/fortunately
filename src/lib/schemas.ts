@@ -65,6 +65,11 @@ export const CheckedMatch = z.object({
   rationale: z.string(),
   /** false = the model cited lines that do not exist; the verdict was forced to missing. */
   verified: z.boolean(),
+  /**
+   * Set when none of the cited lines names a technology the requirement asks for: the
+   * model's verdict, lowered one step (met -> partial, partial -> missing).
+   */
+  downgradedFrom: z.enum(["met", "partial"]).nullable(),
 });
 export type CheckedMatch = z.infer<typeof CheckedMatch>;
 

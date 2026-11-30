@@ -168,6 +168,7 @@ export async function getAnalysis(analysisId: string, workspaceId: string) {
             evidenceLines: matches.evidenceLines,
             rationale: matches.rationale,
             verified: matches.verified,
+            downgradedFrom: matches.downgradedFrom,
           })
           .from(matches)
           .where(inArray(matches.requirementId, requirementIds))

@@ -77,6 +77,7 @@ export async function POST(req: Request) {
     source: result,
     requirementCount: context.requirements.length,
     lines: context.cv.lines,
+    skills: context.requirements.map((r) => r.skills),
     onComplete: async (checked) => {
       try {
         await saveMatches(

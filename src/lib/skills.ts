@@ -1,5 +1,5 @@
 /** Aliases the model might emit, mapped to one canonical slug for the gap dashboard. */
-const ALIASES: Record<string, string> = {
+export const SKILL_ALIASES: Record<string, string> = {
   reactjs: "react",
   "react-js": "react",
   ts: "typescript",
@@ -36,5 +36,5 @@ export function normalizeSkill(
     .replace(/[^a-z0-9+#]+/g, "-")
     .replace(/^-+|-+$/g, "");
   if (!slug) return null;
-  return ALIASES[slug] ?? slug;
+  return SKILL_ALIASES[slug] ?? slug;
 }

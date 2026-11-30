@@ -60,6 +60,7 @@ describe("createCheckedMatchStream", () => {
       ],
       rationale: "because",
       verified: true,
+      downgradedFrom: null,
     });
   });
 
@@ -75,6 +76,21 @@ describe("createCheckedMatchStream", () => {
       verdict: "missing",
       evidence: [],
       verified: false,
+    });
+  });
+
+  it("lowers a verdict when no cited line names the required technology", async () => {
+    const { json } = await readAll(
+      createCheckedMatchStream({
+        source: source([m(0, "met", [2])]),
+        requirementCount: 1,
+        lines,
+        skills: [["vite"]],
+      }),
+    );
+    expect(json.matches[0]).toMatchObject({
+      verdict: "partial",
+      downgradedFrom: "met",
     });
   });
 

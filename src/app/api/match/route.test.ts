@@ -118,6 +118,7 @@ describe("POST /api/match", () => {
         evidence: [{ n: 1, text: "Built apps in React" }],
         rationale: "Used React.",
         verified: true,
+        downgradedFrom: null,
       },
       {
         requirementIndex: 1,
@@ -125,6 +126,7 @@ describe("POST /api/match", () => {
         evidence: [],
         rationale: "Invented line.",
         verified: false,
+        downgradedFrom: null,
       },
     ]);
     expect(saveMatches).toHaveBeenCalledWith(

@@ -112,6 +112,7 @@ export async function saveMatches(
       evidenceLines: m.evidence.map((e) => e.n),
       rationale: m.rationale,
       verified: m.verified,
+      downgradedFrom: m.downgradedFrom,
     }));
   if (rows.length > 0) await db.insert(matches).values(rows);
   await db.update(analyses).set({ cvId }).where(eq(analyses.id, analysisId));

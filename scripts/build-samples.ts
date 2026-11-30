@@ -89,7 +89,14 @@ async function match(extraction: Extraction): Promise<CheckedMatch[]> {
   const byIndex = new Map(
     output.matches
       .filter((m) => m.requirementIndex < extraction.requirements.length)
-      .map((m) => [m.requirementIndex, checkMatch(m, cvLines)]),
+      .map((m) => [
+        m.requirementIndex,
+        checkMatch(
+          m,
+          cvLines,
+          extraction.requirements[m.requirementIndex].skills,
+        ),
+      ]),
   );
   return extraction.requirements.map(
     (_, i) =>
@@ -99,6 +106,7 @@ async function match(extraction: Extraction): Promise<CheckedMatch[]> {
         evidence: [],
         rationale: "The model returned no verdict for this requirement.",
         verified: true,
+        downgradedFrom: null,
       },
   );
 }

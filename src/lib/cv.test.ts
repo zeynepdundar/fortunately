@@ -69,3 +69,71 @@ describe("verifyMatch", () => {
     });
   });
 });
+
+describe("verifyMatch technology check", () => {
+  const cv = [
+    { n: 1, text: "Built booking flows in React with Redux Toolkit" },
+    { n: 2, text: "React, TypeScript, JavaScript, Next.js" },
+  ];
+
+  it("keeps a verdict whose cited line names the technology", () => {
+    const v = verifyMatch(
+      {
+        requirementIndex: 0,
+        verdict: "met",
+        evidenceLines: [1],
+        rationale: "",
+      },
+      cv,
+      ["redux-toolkit"],
+    );
+    expect(v.verdict).toBe("met");
+    expect(v.downgradedFrom).toBeNull();
+  });
+
+  it("lowers met to partial when no cited line names the technology", () => {
+    const v = verifyMatch(
+      {
+        requirementIndex: 0,
+        verdict: "met",
+        evidenceLines: [2],
+        rationale: "",
+      },
+      cv,
+      ["vite", "webpack"],
+    );
+    expect(v.verdict).toBe("partial");
+    expect(v.evidenceLines).toEqual([2]);
+    expect(v.downgradedFrom).toBe("met");
+  });
+
+  it("lowers partial to missing and drops the evidence", () => {
+    const v = verifyMatch(
+      {
+        requirementIndex: 0,
+        verdict: "partial",
+        evidenceLines: [2],
+        rationale: "",
+      },
+      cv,
+      ["sqlite"],
+    );
+    expect(v.verdict).toBe("missing");
+    expect(v.evidenceLines).toEqual([]);
+    expect(v.downgradedFrom).toBe("partial");
+  });
+
+  it("leaves requirements without technologies alone", () => {
+    const v = verifyMatch(
+      {
+        requirementIndex: 0,
+        verdict: "met",
+        evidenceLines: [1],
+        rationale: "",
+      },
+      cv,
+      [],
+    );
+    expect(v.verdict).toBe("met");
+  });
+});

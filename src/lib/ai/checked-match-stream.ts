@@ -24,8 +24,12 @@ function isComplete(m: DeepPartial<Match> | undefined): m is Match {
 }
 
 /** Verify one model match against the CV and attach the cited lines' text. */
-export function checkMatch(match: Match, lines: CvLine[]): CheckedMatch {
-  const verified = verifyMatch(match, lines);
+export function checkMatch(
+  match: Match,
+  lines: CvLine[],
+  skills: string[] = [],
+): CheckedMatch {
+  const verified = verifyMatch(match, lines, skills);
   const byNumber = new Map(lines.map((l) => [l.n, l.text]));
   return {
     requirementIndex: verified.requirementIndex,
@@ -36,6 +40,7 @@ export function checkMatch(match: Match, lines: CvLine[]): CheckedMatch {
     })),
     rationale: verified.rationale,
     verified: verified.verified,
+    downgradedFrom: verified.downgradedFrom,
   };
 }
 
@@ -48,12 +53,15 @@ export function createCheckedMatchStream({
   source,
   requirementCount,
   lines,
+  skills = [],
   onComplete,
   onFailure,
 }: {
   source: MatchSource;
   requirementCount: number;
   lines: CvLine[];
+  /** Each requirement's technologies, by index, for the evidence check. */
+  skills?: string[][];
   onComplete?: (matches: CheckedMatch[]) => Promise<void> | void;
   onFailure?: () => Promise<void> | void;
 }): ReadableStream<string> {
@@ -69,7 +77,11 @@ export function createCheckedMatchStream({
         )
           return;
         if (emitted.has(match.requirementIndex)) return;
-        const checked = checkMatch(match, lines);
+        const checked = checkMatch(
+          match,
+          lines,
+          skills[match.requirementIndex] ?? [],
+        );
         emitted.set(match.requirementIndex, checked);
         controller.enqueue(`${first ? "" : ","}${JSON.stringify(checked)}`);
         first = false;

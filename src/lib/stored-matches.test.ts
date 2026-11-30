@@ -39,6 +39,7 @@ describe("rebuildMatches", () => {
       evidence: [{ n: 2, text: "Built a design system in React" }],
       rationale: "React",
       verified: true,
+      downgradedFrom: null,
     });
     expect(result[2]).toBeUndefined();
   });
