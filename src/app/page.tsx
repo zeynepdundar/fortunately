@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { HowItWorks } from "@/components/how-it-works";
 import { DEFAULT_CRITERIA } from "@/lib/criteria/config";
 import { evaluatePosting } from "@/lib/criteria/engine";
 import { loadSampleResults, SAMPLE_PROFILE } from "@/lib/sample-results";
@@ -8,15 +9,18 @@ const REPO = "https://github.com/zeynepdundar/fortunately";
 const STEPS = [
   {
     title: "Paste a posting",
-    body: "Every requirement is pulled out as must-have or nice-to-have, with years, technologies, country and relocation support.",
+    start: 0,
+    body: "Must-haves, nice-to-haves, years.",
   },
   {
     title: "Match it to your CV",
-    body: "Each verdict cites the CV line that proves it. A citation to a line that does not exist is caught and marked missing.",
+    start: 13.5,
+    body: "Every verdict cites a CV line.",
   },
   {
     title: "Decide and track",
-    body: "Postings are ranked by must-haves met and filtered by your preferences. Mark them applied, skipped or in interview.",
+    start: 18,
+    body: "Ranked, filtered, tracked.",
   },
 ] as const;
 
@@ -116,46 +120,16 @@ export default async function Home() {
         </section>
       )}
 
-      {samples.length === 0 && (
-        <section aria-labelledby="demo-heading" className="flex flex-col gap-3">
-          <h2 id="demo-heading" className="text-lg font-semibold">
-            See it in action
-          </h2>
-          <video
-            className="w-full rounded-lg border border-neutral-200 dark:border-neutral-800"
-            src="/demo.mp4"
-            poster="/demo-poster.jpg"
-            autoPlay
-            muted
-            loop
-            playsInline
-            preload="metadata"
-            aria-label="Screen recording: a sample posting is analysed, its requirements stream in, they are matched to a CV and the result page shows 3 of 6 must-haves met with the cited CV lines."
-          />
-          <p className="text-xs text-neutral-500">
-            A real run on a local model (qwen3:8b with Ollama), sped up. The
-            posting and the CV are fictional.
-          </p>
-        </section>
-      )}
-
       <section aria-labelledby="how-heading" className="flex flex-col gap-4">
         <h2 id="how-heading" className="text-lg font-semibold">
           How it works
         </h2>
-        <ol className="grid gap-4 sm:grid-cols-3">
-          {STEPS.map((step, i) => (
-            <li key={step.title} className="flex flex-col gap-1">
-              <span className="text-xs text-neutral-500 tabular-nums">
-                {i + 1}
-              </span>
-              <span className="text-sm font-medium">{step.title}</span>
-              <span className="text-sm text-neutral-600 dark:text-neutral-400">
-                {step.body}
-              </span>
-            </li>
-          ))}
-        </ol>
+        <HowItWorks
+          steps={STEPS}
+          src="/demo.mp4"
+          poster="/demo-poster.jpg"
+          label="Screen recording: a sample posting is analysed, its requirements stream in, they are matched to a CV and the result page shows 3 of 6 must-haves met with the cited CV lines."
+        />
       </section>
 
       <section
