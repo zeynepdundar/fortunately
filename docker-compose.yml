@@ -1,0 +1,47 @@
+# Run Fortunately locally with its own Postgres:
+#   docker compose up --build
+# then open http://localhost:3000. For a free local model, run Ollama on your machine
+# (ollama pull qwen3:8b); the app reaches it at host.docker.internal.
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: fortunately
+      POSTGRES_PASSWORD: fortunately
+      POSTGRES_DB: fortunately
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fortunately"]
+      interval: 2s
+      retries: 30
+
+  migrate:
+    build:
+      context: .
+      target: build
+    command: ["pnpm", "db:migrate"]
+    environment:
+      DATABASE_URL: postgres://fortunately:fortunately@db:5432/fortunately
+    depends_on:
+      db:
+        condition: service_healthy
+
+  app:
+    build:
+      context: .
+      target: runner
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: postgres://fortunately:fortunately@db:5432/fortunately
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434/v1}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+volumes:
+  db-data:

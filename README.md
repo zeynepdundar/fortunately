@@ -46,6 +46,24 @@ Next.js 16 (App Router) · TypeScript · Tailwind CSS · Vercel AI SDK 7 · zod 
 
 ## Getting started
 
+### With Docker
+
+Runs the app with its own Postgres, so Postings, Insights and Profile work out of the box:
+
+```bash
+docker compose up --build
+```
+
+Then open http://localhost:3000. For a free local model, run [Ollama](https://ollama.com) on your machine (`ollama pull qwen3:8b`); the container reaches it at `host.docker.internal` (on Linux, start Ollama with `OLLAMA_HOST=0.0.0.0`).
+
+### On Vercel
+
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fzeynepdundar%2Ffortunately&project-name=fortunately&repository-name=fortunately)
+
+Add a `DATABASE_URL` (Neon or any Postgres) in the project settings and run `pnpm db:migrate` against it once to keep postings; without it, analysis works and nothing is saved.
+
+### From source
+
 Requires Node 22+ and pnpm.
 
 ```bash
