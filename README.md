@@ -25,7 +25,20 @@ Planned after the MVP: posting URLs as input, a trace panel per analysis, Excel 
 
 ## Eval results
 
-`qwen3:8b` (local, via Ollama) with prompt `extract-v8` on 25 cases: **F1 95%** (precision 100%, recall 91%), every must-have found, median 21 s per posting. The full table, per prompt version, and how it is scored: [evals/README.md](evals/README.md).
+The first eval run showed that the app never extracted nice-to-have requirements. Three measured prompt changes later, every must-have is found and nothing is invented (precision 100%), at half the latency of the first run. Earlier rows ran on the first 5 cases, the latest on all 25.
+
+<!-- eval:start -->
+
+| Model    | Prompt     | Cases | F1  | Recall | Median latency |
+| -------- | ---------- | ----- | --- | ------ | -------------- |
+| qwen3:8b | extract-v5 | 5     | 81% | 68%    | 43 s           |
+| qwen3:8b | extract-v6 | 5     | 92% | 85%    | 65 s           |
+| qwen3:8b | extract-v7 | 5     | 92% | 85%    | 70 s           |
+| qwen3:8b | extract-v8 | 25    | 95% | 91%    | 21 s           |
+
+<!-- eval:end -->
+
+Every column, how it is scored and how to run it: [evals/README.md](evals/README.md).
 
 ## Stack
 

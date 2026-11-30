@@ -56,3 +56,31 @@ export function replaceBetweenMarkers(doc: string, content: string): string {
     throw new Error(`Markers ${START} / ${END} not found`);
   return `${doc.slice(0, start + START.length)}\n${content}\n${doc.slice(end)}`;
 }
+
+const versionNumber = (v: string) => Number(/(\d+)$/.exec(v)?.[1] ?? 0);
+
+/**
+ * The short table for the main README: one row per run in prompt-version order, so the
+ * improvement reads top to bottom in a few seconds.
+ */
+export function renderCompactTable(results: RunResult[]): string {
+  const rows = [...results]
+    .sort(
+      (a, b) =>
+        a.model.localeCompare(b.model) ||
+        versionNumber(a.promptVersion) - versionNumber(b.promptVersion) ||
+        a.summary.cases - b.summary.cases,
+    )
+    .map((r) => {
+      const latency =
+        r.medianLatencyMs === null
+          ? "–"
+          : `${(r.medianLatencyMs / 1000).toFixed(0)} s`;
+      return `| ${r.model} | ${r.promptVersion} | ${r.summary.cases} | ${pct(r.summary.f1)} | ${pct(r.summary.recall)} | ${latency} |`;
+    });
+  return [
+    "| Model | Prompt | Cases | F1 | Recall | Median latency |",
+    "| --- | --- | --- | --- | --- | --- |",
+    ...rows,
+  ].join("\n");
+}

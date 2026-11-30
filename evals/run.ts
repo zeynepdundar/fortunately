@@ -28,13 +28,20 @@ import { supportsThinkingToggle } from "@/lib/ai/models";
 import { getModel, ProviderId } from "@/lib/ai/provider";
 import { cleanExtraction } from "@/lib/extraction";
 import { loadCases } from "./cases";
-import { renderTable, replaceBetweenMarkers, type RunResult } from "./report";
+import { format } from "prettier";
+import {
+  renderCompactTable,
+  renderTable,
+  replaceBetweenMarkers,
+  type RunResult,
+} from "./report";
 import { scoreCase, summarize, type CaseScore } from "./score";
 
 const ROOT = path.join(process.cwd(), "evals");
 const RESULTS = path.join(ROOT, "results");
 const RAW = path.join(RESULTS, "raw");
 const README = path.join(ROOT, "README.md");
+const MAIN_README = path.join(process.cwd(), "README.md");
 
 if (existsSync(".env.local")) process.loadEnvFile(".env.local");
 
@@ -54,12 +61,16 @@ function fail(message: string): never {
 }
 
 if (values.rescore) {
-  rescore();
-  process.exit(0);
+  rescore()
+    .then(() => process.exit(0))
+    .catch((error: unknown) => {
+      console.error(error instanceof Error ? error.message : error);
+      process.exit(1);
+    });
 }
 
 /** Re-score every saved run whose raw outputs are still on disk; keeps latencies. */
-function rescore() {
+async function rescore() {
   const cases = loadCases();
   for (const file of readdirSync(RESULTS).filter((f) => f.endsWith(".json"))) {
     const run = JSON.parse(
@@ -97,10 +108,11 @@ function rescore() {
     );
     console.log(`✓ ${file}: F1 ${Math.round(run.summary.f1 * 100)}%`);
   }
-  writeTable();
+  await writeTable();
 }
 
-function writeTable() {
+/** Full table in evals/README.md, compact table in the main README (formatted like the rest of it). */
+async function writeTable() {
   const all = readdirSync(RESULTS)
     .filter((f) => f.endsWith(".json"))
     .map(
@@ -111,9 +123,17 @@ function writeTable() {
     README,
     replaceBetweenMarkers(readFileSync(README, "utf8"), renderTable(all)),
   );
+  const main = replaceBetweenMarkers(
+    readFileSync(MAIN_README, "utf8"),
+    renderCompactTable(all),
+  );
+  writeFileSync(MAIN_README, await format(main, { parser: "markdown" }));
 }
 
-const spec = values.model ?? fail("Usage: pnpm eval --model <provider:model>");
+// --rescore needs no model: it only re-reads saved outputs.
+const spec = values.rescore
+  ? "ollama:rescore"
+  : (values.model ?? fail("Usage: pnpm eval --model <provider:model>"));
 const colon = spec.indexOf(":");
 const parsedProvider = ProviderId.safeParse(spec.slice(0, colon));
 const modelId = spec.slice(colon + 1);
@@ -242,7 +262,7 @@ async function main() {
       path.join(RESULTS, `${slug}.json`),
       `${JSON.stringify(run, null, 2)}\n`,
     );
-    writeTable();
+    await writeTable();
   }
 
   const s = run.summary;
@@ -252,7 +272,8 @@ async function main() {
   );
 }
 
-main().catch((error: unknown) => {
-  console.error(error instanceof Error ? error.message : error);
-  process.exit(1);
-});
+if (!values.rescore)
+  main().catch((error: unknown) => {
+    console.error(error instanceof Error ? error.message : error);
+    process.exit(1);
+  });

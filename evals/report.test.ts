@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   END,
+  renderCompactTable,
   renderTable,
   replaceBetweenMarkers,
   START,
@@ -39,6 +40,14 @@ describe("report", () => {
     expect(rows[0]).toContain("| 90% |");
     expect(rows[0]).toContain("| 4.2 s |");
     expect(rows[1]).toContain("ollama:a");
+  });
+
+  it("renders the compact table in prompt-version order", () => {
+    const v10 = { ...run("m", 0.95), promptVersion: "extract-v10" };
+    const v8 = { ...run("m", 0.9), promptVersion: "extract-v8" };
+    const rows = renderCompactTable([v10, v8]).split("\n").slice(2);
+    expect(rows[0]).toBe("| m | extract-v8 | 5 | 90% | 90% | 4 s |");
+    expect(rows[1]).toContain("extract-v10");
   });
 
   it("replaces only the text between the markers", () => {
