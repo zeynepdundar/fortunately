@@ -136,6 +136,13 @@ async function PostingsLoader() {
 
   return (
     <div className="flex flex-col gap-8">
+      <a
+        href="/api/export"
+        download
+        className="w-fit rounded-md border border-neutral-300 px-3 py-1.5 text-sm font-medium dark:border-neutral-700"
+      >
+        Download Excel
+      </a>
       <section aria-labelledby="to-decide" className="flex flex-col gap-3">
         <h2 id="to-decide" className="text-lg font-semibold">
           To decide{" "}

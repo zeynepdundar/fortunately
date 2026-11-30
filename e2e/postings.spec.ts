@@ -16,3 +16,11 @@ test("header links to the postings page", async ({ page }) => {
   await page.getByRole("link", { name: "Postings", exact: true }).click();
   await expect(page).toHaveURL(/\/postings$/);
 });
+
+test("Excel export explains the database requirement without DATABASE_URL", async ({
+  request,
+}) => {
+  const res = await request.get("/api/export");
+  expect(res.status()).toBe(400);
+  expect(await res.json()).toEqual({ error: "db_required" });
+});
