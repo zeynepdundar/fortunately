@@ -17,11 +17,12 @@ Paste a job posting. Fortunately streams out the requirements as they are extrac
 - **Your preferences** — relocation, target countries, accepted work modes and how many missing must-haves you accept. Postings are ranked by must-haves met; the rules are plain code, not a model.
 - **Application tracking** — New, Applied, Interview, Offer, Rejected or Skipped per posting, so the list stays a short "to decide" queue.
 - **Insights** — the must-haves you miss most, where the jobs are and how many offer relocation.
+- **Excel export** — your postings and the requirements they share, grouped Missing / Partial / Met, must-haves first.
 - **Evals** — 25 labelled synthetic postings scored for extraction precision, recall and F1 (below).
 - **Bring your own key** — Anthropic or OpenAI. Your key stays in your browser session and is sent per request; it is never stored or logged.
 - **Free local mode** — run open models with [Ollama](https://ollama.com) on your machine, no key needed.
 
-Planned after the MVP: posting URLs as input, a trace panel per analysis, Excel export.
+Planned after the MVP: posting URLs as input and a trace panel per analysis.
 
 ## Eval results
 
