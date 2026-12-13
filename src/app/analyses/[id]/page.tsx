@@ -10,6 +10,8 @@ import { StatusSelect } from "@/components/status-select";
 import { evaluatePosting, type Evaluation } from "@/lib/criteria/engine";
 import { toEngineProfile } from "@/lib/criteria/postings-list";
 import { MatchButton } from "./match-button";
+import { MATCH_PROMPT_VERSION } from "@/lib/ai/match";
+import { reportIssueUrl } from "@/lib/report-issue";
 import { getAnalysis } from "@/lib/persistence/analyses";
 import { getCriteria, getProfile } from "@/lib/persistence/profile";
 import type { PostingFacts } from "@/lib/schemas";
@@ -175,6 +177,23 @@ async function AnalysisView({ params }: { params: Promise<{ id: string }> }) {
               />
             ))}
           </ol>
+          <p className="text-xs text-neutral-500">
+            Something wrong or missing?{" "}
+            <a
+              href={reportIssueUrl({
+                provider: analysis.provider,
+                model: analysis.model,
+                promptVersion: analysis.promptVersion,
+                matchPromptVersion: matched ? MATCH_PROMPT_VERSION : null,
+              })}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline hover:text-neutral-900 dark:hover:text-white"
+            >
+              Report it
+            </a>{" "}
+            on GitHub. The posting and your CV are not included.
+          </p>
         </section>
       )}
 

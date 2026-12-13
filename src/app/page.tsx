@@ -4,8 +4,7 @@ import { DEFAULT_CRITERIA } from "@/lib/criteria/config";
 import { evaluatePosting } from "@/lib/criteria/engine";
 import { loadSampleResults, SAMPLE_PROFILE } from "@/lib/sample-results";
 import { Page } from "@/components/page";
-
-const REPO = "https://github.com/zeynepdundar/fortunately";
+import { REPO_URL as REPO } from "@/lib/report-issue";
 
 const STEPS = [
   {
