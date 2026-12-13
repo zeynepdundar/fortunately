@@ -44,5 +44,5 @@ export function niceSectionHint(posting: string): string {
   const list = hints
     .map((h) => `"${h.heading}" (${h.lines} line${h.lines === 1 ? "" : "s"})`)
     .join(", ");
-  return `This posting has nice-to-have sections: ${list}. Return every one of those lines as its own entry with kind "nice".`;
+  return `This posting has nice-to-have sections: ${list}. Return every one of those lines as its own entry in niceToHave.`;
 }

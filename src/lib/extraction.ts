@@ -1,5 +1,11 @@
 import type { DeepPartial } from "ai";
-import type { Extraction, PostingFacts, Requirement } from "@/lib/schemas";
+import type {
+  Extraction,
+  ModelExtraction,
+  ModelRequirement,
+  PostingFacts,
+  Requirement,
+} from "@/lib/schemas";
 import { normalizeSkill } from "@/lib/skills";
 
 type PartialRequirement = DeepPartial<Requirement>;
@@ -157,6 +163,31 @@ export function cleanExtraction(
     requirements.push(item);
   }
   return { facts: cleanFacts(extraction.facts), requirements };
+}
+
+/** One requirement list from the model's two: must-haves first, then nice-to-haves. */
+export function fromModelExtraction(model: ModelExtraction): Extraction {
+  return {
+    facts: model.facts,
+    requirements: [
+      ...model.mustHave.map((r) => ({ ...r, kind: "must" as const })),
+      ...model.niceToHave.map((r) => ({ ...r, kind: "nice" as const })),
+    ],
+  };
+}
+
+/** The same for a partial (streaming) object: items keep their place while they grow. */
+export function partialRequirementsFromModel(
+  model: DeepPartial<ModelExtraction> | undefined,
+): (PartialRequirement | undefined)[] {
+  const tag =
+    (kind: "must" | "nice") =>
+    (r: DeepPartial<ModelRequirement> | undefined) =>
+      r ? ({ ...r, kind } as PartialRequirement) : undefined;
+  return [
+    ...(model?.mustHave ?? []).map(tag("must")),
+    ...(model?.niceToHave ?? []).map(tag("nice")),
+  ];
 }
 
 /** Streaming variant for the UI: clean each partial item, hide complete duplicates. */

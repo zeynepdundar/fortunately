@@ -6,6 +6,8 @@ import {
   cleanFacts,
   cleanPartialRequirements,
   cleanRequirement,
+  fromModelExtraction,
+  partialRequirementsFromModel,
   restoreCasing,
 } from "./extraction";
 
@@ -183,5 +185,45 @@ describe("cleanPartialRequirements", () => {
       undefined,
     ]);
     expect(items).toHaveLength(3);
+  });
+});
+
+describe("fromModelExtraction", () => {
+  it("joins the two lists, must-haves first, and tags their kind", () => {
+    const req = (text: string) => ({
+      text,
+      category: "other" as const,
+      skills: [],
+      anyOf: false,
+      minYears: null,
+    });
+    const facts = {
+      title: null,
+      company: null,
+      country: null,
+      city: null,
+      workMode: null,
+      relocation: "not_stated" as const,
+    };
+    expect(
+      fromModelExtraction({
+        facts,
+        mustHave: [req("A")],
+        niceToHave: [req("B"), req("C")],
+      }).requirements.map((r) => [r.text, r.kind]),
+    ).toEqual([
+      ["A", "must"],
+      ["B", "nice"],
+      ["C", "nice"],
+    ]);
+  });
+
+  it("keeps streaming items in place while the lists grow", () => {
+    expect(
+      partialRequirementsFromModel({
+        mustHave: [{ text: "A" }, undefined],
+        niceToHave: [{ text: "B" }],
+      }).map((r) => r && [r.text, r.kind]),
+    ).toEqual([["A", "must"], undefined, ["B", "nice"]]);
   });
 });

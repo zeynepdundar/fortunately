@@ -39,7 +39,7 @@ describe("niceSections", () => {
 
   it("writes one hint sentence", () => {
     expect(niceSectionHint("## Bonus\n- Dutch\n- Legal domain")).toBe(
-      'This posting has nice-to-have sections: "Bonus" (2 lines). Return every one of those lines as its own entry with kind "nice".',
+      'This posting has nice-to-have sections: "Bonus" (2 lines). Return every one of those lines as its own entry in niceToHave.',
     );
   });
 });

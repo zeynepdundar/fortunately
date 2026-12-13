@@ -1,0 +1,292 @@
+{
+  "provider": "ollama",
+  "model": "qwen3:8b",
+  "promptVersion": "extract-v9",
+  "thinking": false,
+  "date": "2026-12-13T21:25:39.505Z",
+  "failures": 0,
+  "medianLatencyMs": 23870,
+  "summary": {
+    "cases": 25,
+    "precision": 1,
+    "recall": 0.95,
+    "f1": 0.9743589743589743,
+    "skillPrecision": 0.9241379310344827,
+    "skillRecall": 0.8535031847133758,
+    "kindAccuracy": 0.9941520467836257,
+    "categoryAccuracy": 0.8713450292397661,
+    "anyOfAccuracy": 0.9707602339181286,
+    "minYearsAccuracy": 1,
+    "factsAccuracy": {
+      "country": 0.96,
+      "workMode": 1,
+      "relocation": 0.84
+    }
+  },
+  "cases": [
+    {
+      "id": "01-senior-frontend-remote-eu",
+      "latencyMs": 29660,
+      "failed": false,
+      "paired": 9,
+      "gold": 9,
+      "predicted": 9,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "id": "02-react-native-london-onsite",
+      "latencyMs": 16931,
+      "failed": false,
+      "paired": 7,
+      "gold": 8,
+      "predicted": 7,
+      "missed": [
+        "Release through Fastlane and monitor crashes with Sentry"
+      ],
+      "extra": []
+    },
+    {
+      "id": "03-ai-engineer-amsterdam-relocation",
+      "latencyMs": 19537,
+      "failed": false,
+      "paired": 8,
+      "gold": 8,
+      "predicted": 8,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "id": "04-junior-fullstack-istanbul",
+      "latencyMs": 19127,
+      "failed": false,
+      "paired": 8,
+      "gold": 8,
+      "predicted": 8,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "id": "05-staff-frontend-design-systems-germany",
+      "latencyMs": 26541,
+      "failed": false,
+      "paired": 7,
+      "gold": 7,
+      "predicted": 7,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "id": "06-backend-go-stockholm",
+      "latencyMs": 16294,
+      "failed": false,
+      "paired": 7,
+      "gold": 7,
+      "predicted": 7,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "id": "07-frontend-angular-lisbon",
+      "latencyMs": 17190,
+      "failed": false,
+      "paired": 7,
+      "gold": 8,
+      "predicted": 7,
+      "missed": [
+        "Write end-to-end tests with Cypress"
+      ],
+      "extra": []
+    },
+    {
+      "id": "08-senior-fullstack-remote-europe",
+      "latencyMs": 31296,
+      "failed": false,
+      "paired": 8,
+      "gold": 8,
+      "predicted": 8,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "id": "09-senior-ios-dublin",
+      "latencyMs": 26835,
+      "failed": false,
+      "paired": 7,
+      "gold": 7,
+      "predicted": 7,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "id": "10-senior-ml-zurich",
+      "latencyMs": 24372,
+      "failed": false,
+      "paired": 6,
+      "gold": 6,
+      "predicted": 6,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "id": "11-junior-frontend-warsaw-prose",
+      "latencyMs": 23870,
+      "failed": false,
+      "paired": 6,
+      "gold": 6,
+      "predicted": 6,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "id": "12-staff-platform-toronto",
+      "latencyMs": 27300,
+      "failed": false,
+      "paired": 7,
+      "gold": 7,
+      "predicted": 7,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "id": "13-fullstack-laravel-berlin",
+      "latencyMs": 27387,
+      "failed": false,
+      "paired": 7,
+      "gold": 7,
+      "predicted": 7,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "id": "14-ai-engineer-austin",
+      "latencyMs": 25859,
+      "failed": false,
+      "paired": 7,
+      "gold": 7,
+      "predicted": 7,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "id": "15-senior-frontend-remote-netherlands",
+      "latencyMs": 18574,
+      "failed": false,
+      "paired": 8,
+      "gold": 8,
+      "predicted": 8,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "id": "16-backend-node-istanbul",
+      "latencyMs": 25678,
+      "failed": false,
+      "paired": 7,
+      "gold": 7,
+      "predicted": 7,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "id": "17-graduate-frontend-madrid",
+      "latencyMs": 22492,
+      "failed": false,
+      "paired": 6,
+      "gold": 6,
+      "predicted": 6,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "id": "18-flutter-helsinki",
+      "latencyMs": 26567,
+      "failed": false,
+      "paired": 7,
+      "gold": 7,
+      "predicted": 7,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "id": "19-senior-fullstack-copenhagen-no-nice",
+      "latencyMs": 21915,
+      "failed": false,
+      "paired": 6,
+      "gold": 7,
+      "predicted": 6,
+      "missed": [
+        "Run our services on Azure"
+      ],
+      "extra": []
+    },
+    {
+      "id": "20-staff-ai-london",
+      "latencyMs": 8579,
+      "failed": false,
+      "paired": 3,
+      "gold": 8,
+      "predicted": 3,
+      "missed": [
+        "8+ years of software engineering, including 2+ years building LLM products",
+        "Python and TypeScript",
+        "Designing retrieval systems with Elasticsearch or OpenSearch",
+        "Running offline and online evaluations of model quality",
+        "Leading projects across several teams"
+      ],
+      "extra": []
+    },
+    {
+      "id": "21-vue-developer-vienna",
+      "latencyMs": 23839,
+      "failed": false,
+      "paired": 6,
+      "gold": 6,
+      "predicted": 6,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "id": "22-senior-dotnet-brussels",
+      "latencyMs": 28131,
+      "failed": false,
+      "paired": 7,
+      "gold": 7,
+      "predicted": 7,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "id": "23-junior-android-sofia",
+      "latencyMs": 14003,
+      "failed": false,
+      "paired": 6,
+      "gold": 6,
+      "predicted": 6,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "id": "24-fullstack-remote-worldwide",
+      "latencyMs": 24814,
+      "failed": false,
+      "paired": 7,
+      "gold": 7,
+      "predicted": 7,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "id": "25-senior-react-native-barcelona",
+      "latencyMs": 18145,
+      "failed": false,
+      "paired": 7,
+      "gold": 8,
+      "predicted": 7,
+      "missed": [
+        "Set up feature flags with LaunchDarkly"
+      ],
+      "extra": []
+    }
+  ]
+}

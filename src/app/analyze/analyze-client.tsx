@@ -6,7 +6,11 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { FactsBar } from "@/components/facts-bar";
 import { RequirementRow } from "@/components/requirement-row";
 import { needsApiKey } from "@/lib/ai/provider-id";
-import { cleanFacts, cleanPartialRequirements } from "@/lib/extraction";
+import {
+  cleanFacts,
+  cleanPartialRequirements,
+  partialRequirementsFromModel,
+} from "@/lib/extraction";
 import {
   ANALYSIS_ID_HEADER,
   ExtractRequest,
@@ -14,7 +18,7 @@ import {
 } from "@/lib/api/extract-contract";
 import { errorMessage } from "@/lib/api/error-message";
 import type { SamplePosting } from "@/lib/samples";
-import { CheckedMatches, Extraction } from "@/lib/schemas";
+import { CheckedMatches, ModelExtraction } from "@/lib/schemas";
 import { useHydrated } from "@/lib/use-hydrated";
 import { useSettings } from "@/stores/settings";
 import { Page } from "@/components/page";
@@ -38,7 +42,7 @@ export function AnalyzeClient({ samples }: { samples: SamplePosting[] }) {
 
   const { object, submit, isLoading, stop, error, clear } = useObject({
     api: "/api/extract",
-    schema: Extraction,
+    schema: ModelExtraction,
     headers: (): Record<string, string> => {
       const key = useSettings.getState().apiKey;
       return key ? { [KEY_HEADER]: key } : {};
@@ -93,7 +97,10 @@ export function AnalyzeClient({ samples }: { samples: SamplePosting[] }) {
 
   const requirements = useMemo(
     () =>
-      cleanPartialRequirements(object?.requirements ?? [], submittedPosting),
+      cleanPartialRequirements(
+        partialRequirementsFromModel(object),
+        submittedPosting,
+      ),
     [object, submittedPosting],
   );
   const mustCount = requirements.filter((r) => r?.kind === "must").length;

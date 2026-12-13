@@ -1,12 +1,13 @@
 import { Output, streamText, type LanguageModel } from "ai";
 import { niceSectionHint } from "@/lib/posting-sections";
-import { Extraction } from "@/lib/schemas";
+import { fromModelExtraction } from "@/lib/extraction";
+import { ModelExtraction, type Extraction } from "@/lib/schemas";
 
 /** Bump when the instructions or sampling settings change, so eval results stay comparable. */
-export const EXTRACTION_PROMPT_VERSION = "extract-v8";
+export const EXTRACTION_PROMPT_VERSION = "extract-v9";
 
 export const EXTRACTION_INSTRUCTIONS = `You extract facts about the job and the candidate requirements from a job posting.
-Return the facts first, then one entry per requirement in the order of the posting. Never add anything the posting does not state.
+Return the facts, then the must-have requirements in mustHave and the nice-to-have requirements in niceToHave, each in the order of the posting. Never add anything the posting does not state.
 
 FACTS
 - title: the job title as written; company: the company name as written. null when absent.
@@ -17,15 +18,15 @@ FACTS
 
 WHAT TO INCLUDE
 - Qualifications the candidate should have: technologies, years of experience, education, spoken languages, domain knowledge, ways of working.
-- Skip the company description, benefits, salary and the team's duties. Exception: a technology named only in the duties is a "nice" requirement.
-- Read the posting to the end. Every line under Nice to have, Bonus, Preferred or Should have is a requirement too: list each one with kind "nice". When the posting has such a section, the output must contain nice entries.
+- Skip the company description, benefits, salary and the team's duties. Exception: a technology named only in the duties goes in niceToHave.
+- Read the posting to the end. Every line under Nice to have, Bonus, Preferred or Should have is a requirement too and goes in niceToHave. When the posting has such a section, niceToHave must not be empty.
 
 ONE ENTRY PER LINE
 - Each bullet or sentence that states a requirement becomes exactly one entry. Never split it and never merge two lines.
 
-KIND
-- "must": listed under Requirements, Must have, You have, What you bring, or phrased as required.
-- "nice": listed under Nice to have, Bonus, Should have, Preferred, or marked as "a plus".
+MUST OR NICE
+- mustHave: listed under Requirements, Must have, You have, What you bring, or phrased as required.
+- niceToHave: listed under Nice to have, Bonus, Should have, Preferred, or marked as "a plus".
 
 TEXT
 - Copy the posting's own words. Keep technology names and anything in parentheses.
@@ -64,12 +65,13 @@ Posting lines:
   We help with your move to the Netherlands.
 Facts:
   {"title":"Frontend Developer","company":"Brightleaf","country":"NL","city":"Rotterdam","workMode":"hybrid","relocation":"yes"}
-Entries:
-  {"text":"4+ years of Vue and Nuxt","kind":"must","category":"technology","skills":["vue","nuxt"],"anyOf":false,"minYears":4}
-  {"text":"A state library such as Pinia or Vuex","kind":"must","category":"technology","skills":["pinia","vuex"],"anyOf":true,"minYears":null}
-  {"text":"Unit testing with Jest, Vitest or Mocha","kind":"must","category":"technology","skills":["jest","vitest","mocha"],"anyOf":true,"minYears":null}
-  {"text":"Experience leading a framework migration","kind":"must","category":"experience","skills":[],"anyOf":false,"minYears":null}
-  {"text":"Fluent Dutch","kind":"nice","category":"other","skills":[],"anyOf":false,"minYears":null}`;
+mustHave:
+  {"text":"4+ years of Vue and Nuxt","category":"technology","skills":["vue","nuxt"],"anyOf":false,"minYears":4}
+  {"text":"A state library such as Pinia or Vuex","category":"technology","skills":["pinia","vuex"],"anyOf":true,"minYears":null}
+  {"text":"Unit testing with Jest, Vitest or Mocha","category":"technology","skills":["jest","vitest","mocha"],"anyOf":true,"minYears":null}
+  {"text":"Experience leading a framework migration","category":"experience","skills":[],"anyOf":false,"minYears":null}
+niceToHave:
+  {"text":"Fluent Dutch","category":"other","skills":[],"anyOf":false,"minYears":null}`;
 
 export type ExtractionResult = {
   output: Extraction;
@@ -109,7 +111,7 @@ export function streamExtraction({
     model,
     instructions: EXTRACTION_INSTRUCTIONS,
     prompt: extractionPrompt(posting, prefix),
-    output: Output.object({ schema: Extraction }),
+    output: Output.object({ schema: ModelExtraction }),
     // Extraction should be repeatable: the same posting gives the same list.
     temperature: 0,
     // Ollama ignores /no_think on its OpenAI-compatible API but honours reasoning_effort "none".
@@ -134,7 +136,7 @@ export function streamExtraction({
         return;
       }
       await onComplete?.({
-        output: event.output,
+        output: fromModelExtraction(event.output),
         inputTokens: event.totalUsage.inputTokens,
         outputTokens: event.totalUsage.outputTokens,
       });

@@ -40,6 +40,21 @@ export const Extraction = z.object({
 });
 export type Extraction = z.infer<typeof Extraction>;
 
+/** A requirement as the model writes it: the list it sits in says must or nice. */
+export const ModelRequirement = Requirement.omit({ kind: true });
+export type ModelRequirement = z.infer<typeof ModelRequirement>;
+
+/**
+ * What the model returns. Two separate lists make the nice-to-haves a field it has to
+ * fill rather than a kind it can forget; code turns them back into one Extraction.
+ */
+export const ModelExtraction = z.object({
+  facts: PostingFacts,
+  mustHave: z.array(ModelRequirement),
+  niceToHave: z.array(ModelRequirement),
+});
+export type ModelExtraction = z.infer<typeof ModelExtraction>;
+
 /**
  * The model only cites CV line numbers. It never writes the quote itself:
  * the UI prints the cited lines from the stored CV.

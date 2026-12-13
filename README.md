@@ -26,7 +26,7 @@ Planned after the MVP: posting URLs as input and a trace panel per analysis.
 
 ## Eval results
 
-The first eval run showed that the app never extracted nice-to-have requirements. Three measured prompt changes later, every must-have is found and nothing is invented (precision 100%), at half the latency of the first run. Earlier rows ran on the first 5 cases, the latest on all 25.
+The first eval run showed that the app never extracted nice-to-have requirements. Four measured prompt changes later, recall is up from 68% to 95% and nothing is invented (precision 100%). The latest change asks the model for must-haves and nice-to-haves as two separate lists: the nice-to-have sections it used to skip are now found, but in one of the 25 postings it returned no must-haves at all. Earlier rows ran on the first 5 cases, the latest two on all 25.
 
 <!-- eval:start -->
 
@@ -36,6 +36,7 @@ The first eval run showed that the app never extracted nice-to-have requirements
 | qwen3:8b | extract-v6 | 5     | 92% | 85%    | 65 s           |
 | qwen3:8b | extract-v7 | 5     | 92% | 85%    | 70 s           |
 | qwen3:8b | extract-v8 | 25    | 95% | 91%    | 21 s           |
+| qwen3:8b | extract-v9 | 25    | 97% | 95%    | 24 s           |
 
 <!-- eval:end -->
 
