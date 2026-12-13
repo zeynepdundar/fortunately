@@ -1,10 +1,10 @@
 import { Output, streamText, type LanguageModel } from "ai";
-import { niceSectionHint } from "@/lib/posting-sections";
+import { sectionHint } from "@/lib/posting-sections";
 import { fromModelExtraction } from "@/lib/extraction";
 import { ModelExtraction, type Extraction } from "@/lib/schemas";
 
 /** Bump when the instructions or sampling settings change, so eval results stay comparable. */
-export const EXTRACTION_PROMPT_VERSION = "extract-v9";
+export const EXTRACTION_PROMPT_VERSION = "extract-v10";
 
 export const EXTRACTION_INSTRUCTIONS = `You extract facts about the job and the candidate requirements from a job posting.
 Return the facts, then the must-have requirements in mustHave and the nice-to-have requirements in niceToHave, each in the order of the posting. Never add anything the posting does not state.
@@ -20,6 +20,7 @@ WHAT TO INCLUDE
 - Qualifications the candidate should have: technologies, years of experience, education, spoken languages, domain knowledge, ways of working.
 - Skip the company description, benefits, salary and the team's duties. Exception: a technology named only in the duties goes in niceToHave.
 - Read the posting to the end. Every line under Nice to have, Bonus, Preferred or Should have is a requirement too and goes in niceToHave. When the posting has such a section, niceToHave must not be empty.
+- Never skip the requirements either: when the posting has a Requirements, Must have or What you bring section, mustHave must not be empty.
 
 ONE ENTRY PER LINE
 - Each bullet or sentence that states a requirement becomes exactly one entry. Never split it and never merge two lines.
@@ -84,7 +85,7 @@ export const NO_THINK = "/no_think";
 
 /** The user message: the posting, plus a code-computed hint about nice-to-have sections. */
 export function extractionPrompt(posting: string, prefix = ""): string {
-  const hint = niceSectionHint(posting);
+  const hint = sectionHint(posting);
   return `${prefix}Job posting:\n<posting>\n${posting}\n</posting>${hint ? `\n\n${hint}` : ""}`;
 }
 
