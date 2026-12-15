@@ -2,6 +2,12 @@
 #   docker compose up --build
 # then open http://localhost:3000. For a free local model, run Ollama on your machine
 # (ollama pull qwen3:8b); the app reaches it at host.docker.internal.
+#
+# Or run Ollama in a container too, on any system. It uses the CPU unless you enable an
+# NVIDIA GPU below (Linux or Windows); on macOS Docker has no GPU, so a native Ollama is
+# much faster there:
+#   docker compose --profile ollama up --build
+# It publishes port 11434 like a native Ollama, so stop any Ollama already running there.
 
 services:
   db:
@@ -42,6 +48,41 @@ services:
     depends_on:
       migrate:
         condition: service_completed_successfully
+      # Only with --profile ollama: start once the model is downloaded.
+      ollama-pull:
+        condition: service_completed_successfully
+        required: false
+
+  ollama:
+    profiles: [ollama]
+    image: ollama/ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama-data:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 2s
+      retries: 30
+    # With an NVIDIA GPU and the NVIDIA Container Toolkit, uncomment:
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: all
+    #           capabilities: [gpu]
+
+  ollama-pull:
+    profiles: [ollama]
+    image: ollama/ollama
+    entrypoint: ["ollama", "pull", "${OLLAMA_MODEL:-qwen3:8b}"]
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    depends_on:
+      ollama:
+        condition: service_healthy
 
 volumes:
   db-data:
+  ollama-data:

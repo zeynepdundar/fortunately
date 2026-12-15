@@ -57,7 +57,18 @@ Runs the app with its own Postgres, so Postings, Insights and Profile work out o
 docker compose up --build
 ```
 
-Then open http://localhost:3000. For a free local model, run [Ollama](https://ollama.com) on your machine (`ollama pull qwen3:8b`); the container reaches it at `host.docker.internal` (on Linux, start Ollama with `OLLAMA_HOST=0.0.0.0`).
+Then open http://localhost:3000. For a free local model there are two ways:
+
+- **Ollama on your machine** (fastest on macOS and Windows, as it uses your GPU): install [Ollama](https://ollama.com), run `ollama pull qwen3:8b` and keep it running; the container reaches it at `host.docker.internal` (on Linux, start Ollama with `OLLAMA_HOST=0.0.0.0`).
+- **Ollama in Docker too**, one command on any system. It runs on the CPU unless you have an NVIDIA GPU on Linux or Windows: then uncomment the GPU block in `docker-compose.yml`. On macOS Docker has no GPU, so the first option is much faster there.
+
+  ```bash
+  docker compose --profile ollama up --build
+  ```
+
+  The first start downloads the model (about 5 GB) before the app comes up. Pick another with `OLLAMA_MODEL=…`.
+
+Either way, choose Ollama and `qwen3:8b` in Settings. Your posting and CV stay on your machine.
 
 ### On Vercel
 
