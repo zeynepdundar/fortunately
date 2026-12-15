@@ -26,6 +26,37 @@ export function isOllamaEnabled(): boolean {
   );
 }
 
+export type OllamaStatus = "ready" | "unreachable" | "model_missing";
+
+/**
+ * Ask Ollama which models it has before a run, so the two common setup slips
+ * (Ollama not running, model not pulled) get a clear message instead of a
+ * failed stream. Anything unexpected counts as ready: the run reports it.
+ */
+export async function checkOllama(modelId: string): Promise<OllamaStatus> {
+  const baseURL = (
+    process.env.OLLAMA_BASE_URL || DEFAULT_OLLAMA_BASE_URL
+  ).replace(/\/+$/, "");
+  let res: Response;
+  try {
+    res = await fetch(`${baseURL}/models`, {
+      signal: AbortSignal.timeout(3000),
+    });
+  } catch {
+    return "unreachable";
+  }
+  if (!res.ok) return "ready";
+  const body = (await res.json().catch(() => null)) as {
+    data?: { id: string }[];
+  } | null;
+  if (!Array.isArray(body?.data)) return "ready";
+  // Ollama resolves an untagged name to ":latest".
+  const wanted = modelId.includes(":") ? modelId : `${modelId}:latest`;
+  return body.data.some((m) => m.id === modelId || m.id === wanted)
+    ? "ready"
+    : "model_missing";
+}
+
 /** Build a provider-agnostic AI SDK model from a per-request config. */
 export function getModel({
   provider,

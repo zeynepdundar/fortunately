@@ -20,7 +20,10 @@ const PROVIDER_LABEL: Record<ProviderId, string> = {
 const inputClass =
   "w-full rounded-md border border-neutral-300 bg-transparent px-3 py-2 text-sm dark:border-neutral-700";
 
-export function SettingsForm() {
+const SELF_HOST_URL =
+  "https://github.com/zeynepdundar/fortunately#getting-started";
+
+export function SettingsForm({ ollamaEnabled }: { ollamaEnabled: boolean }) {
   const hydrated = useHydrated();
   const { provider, modelId, apiKey, thinking, set, clearKey } = useSettings();
   const [showKey, setShowKey] = useState(false);
@@ -32,7 +35,10 @@ export function SettingsForm() {
   }
 
   const keyRequired = needsApiKey(provider);
-  const ready = modelId.length > 0 && (!keyRequired || apiKey.length > 0);
+  // On a hosted deployment the server cannot reach Ollama on the visitor's machine.
+  const ollamaBlocked = provider === "ollama" && !ollamaEnabled;
+  const ready =
+    !ollamaBlocked && modelId.length > 0 && (!keyRequired || apiKey.length > 0);
 
   return (
     <form className="flex flex-col gap-5" onSubmit={(e) => e.preventDefault()}>
@@ -145,6 +151,21 @@ export function SettingsForm() {
             gone when you close the tab.
           </p>
         </div>
+      ) : ollamaBlocked ? (
+        <div className="rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-800 dark:bg-amber-950 dark:text-amber-200">
+          Ollama runs on your own computer, and this hosted version can&apos;t
+          reach it. To use it,{" "}
+          <a
+            href={SELF_HOST_URL}
+            className="font-medium underline"
+            target="_blank"
+            rel="noreferrer"
+          >
+            run Fortunately on your machine
+          </a>{" "}
+          with one Docker command. Or choose Anthropic or OpenAI above and add
+          your key.
+        </div>
       ) : (
         <div className="rounded-md bg-neutral-50 px-3 py-2 text-sm text-neutral-600 dark:bg-neutral-900 dark:text-neutral-400">
           Runs on your machine, free and without a key. Install{" "}
@@ -160,7 +181,7 @@ export function SettingsForm() {
           <code className="font-mono text-xs">
             ollama pull {modelId || "qwen3:8b"}
           </code>
-          , and keep it running. Only available in local development.
+          , and keep it running.
         </div>
       )}
 
@@ -169,6 +190,10 @@ export function SettingsForm() {
           {ready ? (
             <span className="text-emerald-700 dark:text-emerald-400">
               Ready to analyze.
+            </span>
+          ) : ollamaBlocked ? (
+            <span className="text-amber-800 dark:text-amber-300">
+              Ollama needs Fortunately running on your computer.
             </span>
           ) : (
             <span className="text-neutral-500 dark:text-neutral-400">

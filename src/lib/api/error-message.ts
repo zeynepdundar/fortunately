@@ -13,3 +13,8 @@ export function errorMessage(error: Error): string {
   }
   return "Something went wrong. Check your provider, model and API key in Settings (for Ollama: is it running?), then try again.";
 }
+
+/** Whether the server refused the chosen provider (Ollama on a hosted deployment). */
+export function isProviderDisabled(error: Error): boolean {
+  return error.message.includes('"provider_disabled"');
+}

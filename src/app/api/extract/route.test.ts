@@ -7,7 +7,11 @@ const posting =
 
 vi.mock("@/lib/ai/provider", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/lib/ai/provider")>();
-  return { ...actual, getModel: vi.fn(() => "mock-model") };
+  return {
+    ...actual,
+    getModel: vi.fn(() => "mock-model"),
+    checkOllama: vi.fn(async () => "ready"),
+  };
 });
 vi.mock("@/lib/ai/extract", () => ({
   EXTRACTION_PROMPT_VERSION: "test-v",
@@ -38,7 +42,7 @@ const { POST } = await import("./route");
 const { getOrCreateWorkspaceId } = await import("@/lib/persistence/workspace");
 const { startAnalysis } = await import("@/lib/persistence/analyses");
 const { KEY_HEADER } = await import("@/lib/api/extract-contract");
-const { getModel } = await import("@/lib/ai/provider");
+const { checkOllama, getModel } = await import("@/lib/ai/provider");
 const { streamExtraction } = await import("@/lib/ai/extract");
 
 function request(body: unknown, key?: string) {
@@ -117,7 +121,35 @@ describe("POST /api/extract", () => {
     );
     vi.unstubAllEnvs();
     expect(res.status).toBe(400);
-    expect(await res.json()).toMatchObject({ error: "provider_disabled" });
+    expect(await res.json()).toMatchObject({
+      error: "provider_disabled",
+      message: expect.stringContaining("Settings"),
+    });
+  });
+
+  it("says how to start Ollama when it is not running", async () => {
+    vi.mocked(checkOllama).mockResolvedValueOnce("unreachable");
+    const res = await POST(
+      request({ posting, provider: "ollama", modelId: "qwen3:8b" }),
+    );
+    expect(res.status).toBe(503);
+    expect(await res.json()).toMatchObject({
+      error: "ollama_unreachable",
+      message: expect.stringContaining("ollama serve"),
+    });
+    expect(streamExtraction).not.toHaveBeenCalled();
+  });
+
+  it("says which model to pull when Ollama does not have it", async () => {
+    vi.mocked(checkOllama).mockResolvedValueOnce("model_missing");
+    const res = await POST(
+      request({ posting, provider: "ollama", modelId: "qwen3:8b" }),
+    );
+    expect(res.status).toBe(400);
+    expect(await res.json()).toMatchObject({
+      error: "ollama_model_missing",
+      message: expect.stringContaining("ollama pull qwen3:8b"),
+    });
   });
 
   it("disables thinking for qwen3 on Ollama unless asked", async () => {

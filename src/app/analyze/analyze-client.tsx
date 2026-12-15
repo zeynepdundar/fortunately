@@ -17,7 +17,7 @@ import {
   ExtractRequest,
   KEY_HEADER,
 } from "@/lib/api/extract-contract";
-import { errorMessage } from "@/lib/api/error-message";
+import { errorMessage, isProviderDisabled } from "@/lib/api/error-message";
 import type { SamplePosting } from "@/lib/samples";
 import { CheckedMatches, ModelExtraction } from "@/lib/schemas";
 import { useHydrated } from "@/lib/use-hydrated";
@@ -297,7 +297,12 @@ function AnalyzeForm({
             role="alert"
             className="rounded-md bg-rose-50 px-3 py-2 text-sm text-rose-700 dark:bg-rose-950 dark:text-rose-300"
           >
-            {errorMessage(error)}
+            {errorMessage(error)}{" "}
+            {isProviderDisabled(error) && (
+              <Link href="/settings" className="font-medium underline">
+                Open Settings
+              </Link>
+            )}
           </p>
         )}
 
@@ -338,6 +343,11 @@ function AnalyzeForm({
                 {matching.error.message.includes("no_cv") && (
                   <Link href="/profile" className="font-medium underline">
                     Open Profile
+                  </Link>
+                )}
+                {isProviderDisabled(matching.error) && (
+                  <Link href="/settings" className="font-medium underline">
+                    Open Settings
                   </Link>
                 )}
               </p>

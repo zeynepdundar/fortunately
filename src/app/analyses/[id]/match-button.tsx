@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { needsApiKey } from "@/lib/ai/provider-id";
-import { errorMessage } from "@/lib/api/error-message";
+import { errorMessage, isProviderDisabled } from "@/lib/api/error-message";
 import { useHydrated } from "@/lib/use-hydrated";
 import { useSettings } from "@/stores/settings";
 import { useLiveMatches } from "./live-matches";
@@ -69,7 +69,12 @@ export function MatchButton({
       )}
       {matching.error && (
         <p role="alert" className="text-sm text-amber-800 dark:text-amber-300">
-          {errorMessage(matching.error)}
+          {errorMessage(matching.error)}{" "}
+          {isProviderDisabled(matching.error) && (
+            <Link href="/settings" className="font-medium underline">
+              Open Settings
+            </Link>
+          )}
         </p>
       )}
     </div>

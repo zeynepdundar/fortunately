@@ -34,7 +34,11 @@ export async function POST(req: Request) {
     );
   }
 
-  const access = modelFromRequest(req, { provider, modelId, thinking });
+  const access = await modelFromRequest(req, {
+    provider,
+    modelId,
+    thinking,
+  });
   if (!access.ok) return access.response;
 
   const workspaceId = await readWorkspaceId();

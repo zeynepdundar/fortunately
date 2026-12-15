@@ -6,6 +6,7 @@ vi.mock("@/db", () => ({ isDbEnabled: () => dbEnabled() }));
 vi.mock("@/lib/ai/provider", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/ai/provider")>()),
   getModel: vi.fn(() => "mock-model"),
+  checkOllama: vi.fn(async () => "ready"),
 }));
 vi.mock("@/lib/persistence/workspace", () => ({
   readWorkspaceId: vi.fn(async () => "ws-1"),
