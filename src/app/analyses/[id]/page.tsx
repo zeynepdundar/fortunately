@@ -80,8 +80,14 @@ async function AnalysisView({
   const nice = analysis.requirements.length - must;
   const date = new Intl.DateTimeFormat("en-GB", {
     dateStyle: "medium",
-    timeStyle: "short",
   }).format(analysis.createdAt);
+  const runDetails = [
+    analysis.model,
+    analysis.promptVersion,
+    analysis.latencyMs !== null && `${Math.round(analysis.latencyMs / 1000)} s`,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
   return (
     <>
@@ -114,12 +120,7 @@ async function AnalysisView({
             }}
           />
         )}
-        <p className="text-xs text-neutral-500 tabular-nums">
-          {date} · {analysis.provider} / {analysis.model} ·{" "}
-          {analysis.promptVersion}
-          {analysis.latencyMs !== null &&
-            ` · ${(analysis.latencyMs / 1000).toFixed(1)} s`}
-        </p>
+        <p className="text-xs text-neutral-500">Analyzed {date}</p>
       </div>
 
       {analysis.status === "running" && (
@@ -184,23 +185,32 @@ async function AnalysisView({
               stored={analysis.matches}
               yearsOfExperience={profile?.yearsOfExperience ?? null}
             />
-            <p className="text-xs text-neutral-500">
-              Something wrong or missing?{" "}
-              <a
-                href={reportIssueUrl({
-                  provider: analysis.provider,
-                  model: analysis.model,
-                  promptVersion: analysis.promptVersion,
-                  matchPromptVersion: matched ? MATCH_PROMPT_VERSION : null,
-                })}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="underline hover:text-neutral-900 dark:hover:text-white"
+            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-xs text-neutral-500">
+              <p>
+                Something wrong or missing?{" "}
+                <a
+                  href={reportIssueUrl({
+                    provider: analysis.provider,
+                    model: analysis.model,
+                    promptVersion: analysis.promptVersion,
+                    matchPromptVersion: matched ? MATCH_PROMPT_VERSION : null,
+                  })}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline hover:text-neutral-900 dark:hover:text-white"
+                >
+                  Report it
+                </a>{" "}
+                on GitHub. The posting and your CV are not included.
+              </p>
+              {/* For reports and comparing models; the trace panel is its future home. */}
+              <p
+                className="text-neutral-400 tabular-nums"
+                title={`${analysis.provider} / ${analysis.model}`}
               >
-                Report it
-              </a>{" "}
-              on GitHub. The posting and your CV are not included.
-            </p>
+                {runDetails}
+              </p>
+            </div>
           </section>
         )}
       </LiveMatchesProvider>
