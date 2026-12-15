@@ -1,5 +1,6 @@
 "use server";
 
+import { refresh } from "next/cache";
 import { isDbEnabled } from "@/db";
 import { CriteriaConfig } from "@/lib/criteria/config";
 import { saveCriteria } from "@/lib/persistence/profile";
@@ -19,6 +20,8 @@ export async function saveCriteriaAction(
     const workspaceId = await getOrCreateWorkspaceId();
     if (!workspaceId) return { ok: false, message: "No workspace available." };
     await saveCriteria(workspaceId, parsed.data);
+    // Visited analyses and Postings show the old preferences until the router refreshes.
+    refresh();
     return {
       ok: true,
       message: "Preferences saved. Postings now use them.",

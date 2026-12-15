@@ -5,10 +5,10 @@ import { Suspense } from "react";
 import { FactsBar } from "@/components/facts-bar";
 import { MatchCard } from "@/components/match-card";
 import { hiddenReason, mustTexts } from "@/components/match-summary";
-import { RequirementRow } from "@/components/requirement-row";
 import { StatusSelect } from "@/components/status-select";
 import { evaluatePosting, type Evaluation } from "@/lib/criteria/engine";
 import { toEngineProfile } from "@/lib/criteria/postings-list";
+import { LiveMatchesProvider, LiveRequirementList } from "./live-matches";
 import { MatchButton } from "./match-button";
 import { MATCH_PROMPT_VERSION } from "@/lib/ai/match";
 import { reportIssueUrl } from "@/lib/report-issue";
@@ -23,7 +23,10 @@ export const metadata: Metadata = { title: "Analysis — Fortunately" };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export default function AnalysisPage({ params }: PageProps<"/analyses/[id]">) {
+export default function AnalysisPage({
+  params,
+  searchParams,
+}: PageProps<"/analyses/[id]">) {
   return (
     <Page>
       <Suspense
@@ -31,14 +34,22 @@ export default function AnalysisPage({ params }: PageProps<"/analyses/[id]">) {
           <div className="h-96 animate-pulse rounded-lg bg-neutral-100 dark:bg-neutral-900" />
         }
       >
-        <AnalysisView params={params} />
+        <AnalysisView params={params} searchParams={searchParams} />
       </Suspense>
     </Page>
   );
 }
 
-async function AnalysisView({ params }: { params: Promise<{ id: string }> }) {
+async function AnalysisView({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const { id } = await params;
+  // Set by Profile after "Add CV": the visitor already asked for a match.
+  const matchOnArrival = (await searchParams).match === "1";
   if (!UUID.test(id)) notFound();
   const workspaceId = await readWorkspaceId();
   if (!workspaceId) notFound();
@@ -128,74 +139,71 @@ async function AnalysisView({ params }: { params: Promise<{ id: string }> }) {
         </p>
       )}
 
-      {analysis.status === "done" && analysis.requirements.length > 0 && (
-        <MatchSummary
-          evaluation={evaluation}
-          usingDefaults={criteria.isDefault}
-          hasProfile={profile !== null}
-          hasCv={Boolean(profile?.cv)}
-          analysisId={analysis.id}
-          mustByVerdict={{
-            missing: mustTexts(
-              analysis.requirements,
-              analysis.matches,
-              "missing",
-            ),
-            partial: mustTexts(
-              analysis.requirements,
-              analysis.matches,
-              "partial",
-            ),
-          }}
-          facts={{ country: analysis.country, workMode: analysis.workMode }}
-        />
-      )}
+      <LiveMatchesProvider analysisId={analysis.id}>
+        {analysis.status === "done" && analysis.requirements.length > 0 && (
+          <MatchSummary
+            evaluation={evaluation}
+            usingDefaults={criteria.isDefault}
+            hasProfile={profile !== null}
+            hasCv={Boolean(profile?.cv)}
+            analysisId={analysis.id}
+            autoStart={matchOnArrival}
+            mustByVerdict={{
+              missing: mustTexts(
+                analysis.requirements,
+                analysis.matches,
+                "missing",
+              ),
+              partial: mustTexts(
+                analysis.requirements,
+                analysis.matches,
+                "partial",
+              ),
+            }}
+            facts={{ country: analysis.country, workMode: analysis.workMode }}
+          />
+        )}
 
-      {analysis.requirements.length > 0 && (
-        <section
-          aria-labelledby="requirements-heading"
-          className="flex flex-col gap-3"
-        >
-          <div className="flex items-baseline justify-between">
-            <h2 id="requirements-heading" className="text-lg font-semibold">
-              Requirements
-            </h2>
-            <p className="text-xs text-neutral-500 tabular-nums">
-              {must} must · {nice} nice
-              {matched &&
-                ` · CV match: ${verdicts.met} met · ${verdicts.partial} partial · ${verdicts.missing} missing`}
+        {analysis.requirements.length > 0 && (
+          <section
+            aria-labelledby="requirements-heading"
+            className="flex flex-col gap-3"
+          >
+            <div className="flex items-baseline justify-between">
+              <h2 id="requirements-heading" className="text-lg font-semibold">
+                Requirements
+              </h2>
+              <p className="text-xs text-neutral-500 tabular-nums">
+                {must} must · {nice} nice
+                {matched &&
+                  ` · CV match: ${verdicts.met} met · ${verdicts.partial} partial · ${verdicts.missing} missing`}
+              </p>
+            </div>
+            <LiveRequirementList
+              requirements={analysis.requirements}
+              stored={analysis.matches}
+              yearsOfExperience={profile?.yearsOfExperience ?? null}
+            />
+            <p className="text-xs text-neutral-500">
+              Something wrong or missing?{" "}
+              <a
+                href={reportIssueUrl({
+                  provider: analysis.provider,
+                  model: analysis.model,
+                  promptVersion: analysis.promptVersion,
+                  matchPromptVersion: matched ? MATCH_PROMPT_VERSION : null,
+                })}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline hover:text-neutral-900 dark:hover:text-white"
+              >
+                Report it
+              </a>{" "}
+              on GitHub. The posting and your CV are not included.
             </p>
-          </div>
-          <ol className="rounded-lg border border-neutral-200 px-3 dark:border-neutral-800">
-            {analysis.requirements.map((item, i) => (
-              <RequirementRow
-                key={i}
-                index={i}
-                item={item}
-                match={analysis.matches[i]}
-                yearsOfExperience={profile?.yearsOfExperience ?? null}
-              />
-            ))}
-          </ol>
-          <p className="text-xs text-neutral-500">
-            Something wrong or missing?{" "}
-            <a
-              href={reportIssueUrl({
-                provider: analysis.provider,
-                model: analysis.model,
-                promptVersion: analysis.promptVersion,
-                matchPromptVersion: matched ? MATCH_PROMPT_VERSION : null,
-              })}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline hover:text-neutral-900 dark:hover:text-white"
-            >
-              Report it
-            </a>{" "}
-            on GitHub. The posting and your CV are not included.
-          </p>
-        </section>
-      )}
+          </section>
+        )}
+      </LiveMatchesProvider>
 
       <details className="rounded-lg border border-neutral-200 p-3 text-sm dark:border-neutral-800">
         <summary className="cursor-pointer font-medium">
@@ -224,6 +232,7 @@ function MatchSummary({
   mustByVerdict,
   facts,
   analysisId,
+  autoStart,
 }: {
   evaluation: Evaluation;
   usingDefaults: boolean;
@@ -232,6 +241,7 @@ function MatchSummary({
   /** Texts of the must-haves the CV does not fully prove. */
   mustByVerdict: { missing: string[]; partial: string[] };
   facts: Pick<PostingFacts, "country" | "workMode">;
+  autoStart: boolean;
   analysisId: string;
 }) {
   const { match } = evaluation;
@@ -251,14 +261,17 @@ function MatchSummary({
             <p className="text-sm text-neutral-600 dark:text-neutral-400">
               Match this posting with your CV to see how well you fit the job.
             </p>
-            <MatchButton analysisId={analysisId} className={PRIMARY_BUTTON} />
+            <MatchButton autoStart={autoStart} className={PRIMARY_BUTTON} />
           </>
         ) : (
           <>
             <p className="text-sm text-neutral-600 dark:text-neutral-400">
               Add your CV to see how well you match this job.
             </p>
-            <Link href="/profile" className={PRIMARY_BUTTON}>
+            <Link
+              href={`/profile?return=/analyses/${analysisId}`}
+              className={PRIMARY_BUTTON}
+            >
               Add CV
             </Link>
           </>

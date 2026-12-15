@@ -1,10 +1,13 @@
 "use server";
 
+import { refresh } from "next/cache";
+import { redirect } from "next/navigation";
 import { z } from "zod";
 import { isDbEnabled } from "@/db";
 import { saveProfile } from "@/lib/persistence/profile";
 import { getOrCreateWorkspaceId } from "@/lib/persistence/workspace";
 import { ProfileInput } from "@/lib/profile/schema";
+import { analysisReturnPath, matchOnArrival } from "@/lib/return-path";
 
 export type SaveProfileState = {
   status: "idle" | "saved" | "error";
@@ -46,7 +49,6 @@ export async function saveProfileAction(
     if (!workspaceId)
       return { status: "error", message: "No workspace available." };
     await saveProfile(workspaceId, parsed.data);
-    return { status: "saved", message: "Profile saved." };
   } catch (error) {
     console.error(
       "[profile] could not save:",
@@ -57,4 +59,13 @@ export async function saveProfileAction(
       message: "Could not save the profile. Try again.",
     };
   }
+
+  // Came from an analysis's "Add CV": go back there and start matching. redirect()
+  // throws, so it stays outside the try block above.
+  const returnTo = analysisReturnPath(formData.get("returnTo"));
+  if (returnTo && parsed.data.cvText) redirect(matchOnArrival(returnTo));
+
+  // Pages already visited (an analysis that said "Add CV") must not come back stale.
+  refresh();
+  return { status: "saved", message: "Profile saved." };
 }

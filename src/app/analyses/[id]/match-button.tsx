@@ -1,24 +1,22 @@
 "use client";
 
-import { useObject } from "@ai-sdk/react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useEffect, useRef } from "react";
 import { needsApiKey } from "@/lib/ai/provider-id";
-import { KEY_HEADER } from "@/lib/api/extract-contract";
 import { errorMessage } from "@/lib/api/error-message";
-import { CheckedMatches } from "@/lib/schemas";
 import { useHydrated } from "@/lib/use-hydrated";
 import { useSettings } from "@/stores/settings";
+import { useLiveMatches } from "./live-matches";
 
-/** Match this saved analysis against the profile CV, then reload the page with the result. */
+/** Starts the CV match; the verdicts stream into the requirement rows (see LiveMatchesProvider). */
 export function MatchButton({
-  analysisId,
+  autoStart = false,
   className,
 }: {
-  analysisId: string;
+  /** Start without a click: the visitor asked for it by adding their CV from this page. */
+  autoStart?: boolean;
   className: string;
 }) {
-  const router = useRouter();
   const hydrated = useHydrated();
   const { provider, modelId, apiKey } = useSettings();
   const configured =
@@ -26,17 +24,20 @@ export function MatchButton({
     modelId.length > 0 &&
     (!needsApiKey(provider) || apiKey.length > 0);
 
-  const matching = useObject({
-    api: "/api/match",
-    schema: CheckedMatches,
-    headers: (): Record<string, string> => {
-      const key = useSettings.getState().apiKey;
-      return key ? { [KEY_HEADER]: key } : {};
-    },
-    onFinish: ({ error }) => {
-      if (!error) router.refresh();
-    },
-  });
+  const matching = useLiveMatches();
+
+  const start = matching.start;
+
+  const started = useRef(false);
+  useEffect(() => {
+    if (!autoStart || !configured || started.current) return;
+    started.current = true;
+    // Drop ?match=1 so a reload or Back does not start another match.
+    window.history.replaceState(null, "", window.location.pathname);
+    start();
+    // start() reads the latest settings itself; run once when the page is ready.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoStart, configured]);
 
   if (hydrated && !configured) {
     return (
@@ -50,28 +51,20 @@ export function MatchButton({
     );
   }
 
-  const done = matching.object?.matches?.length ?? 0;
+  const done = matching.done;
   return (
     <div className="flex flex-col items-start gap-2" aria-live="polite">
       <button
         type="button"
         className={`${className} disabled:opacity-40`}
         disabled={!configured || matching.isLoading}
-        onClick={() => {
-          const s = useSettings.getState();
-          matching.submit({
-            analysisId,
-            provider: s.provider,
-            modelId: s.modelId,
-            thinking: s.thinking,
-          });
-        }}
+        onClick={start}
       >
         {matching.isLoading ? "Matching…" : "Match with my CV"}
       </button>
       {matching.isLoading && done > 0 && (
         <p className="text-xs text-neutral-500 tabular-nums">
-          {done} requirements checked
+          {done} requirements checked, results appear below
         </p>
       )}
       {matching.error && (

@@ -27,9 +27,12 @@ function FieldError({ id, errors }: { id: string; errors?: string[] }) {
 export function ProfileForm({
   initial,
   sampleCv,
+  returnTo,
 }: {
   initial: Initial;
   sampleCv: string;
+  /** The analysis to go back to and match after saving, when the visitor came from "Add CV". */
+  returnTo: string | null;
 }) {
   const [state, formAction, pending] = useActionState<
     SaveProfileState,
@@ -40,6 +43,7 @@ export function ProfileForm({
 
   return (
     <form action={formAction} className="flex flex-col gap-5">
+      {returnTo && <input type="hidden" name="returnTo" value={returnTo} />}
       <div className="grid gap-5 sm:grid-cols-2">
         <div className="flex flex-col gap-1.5 text-sm">
           <label htmlFor="years" className="font-medium">
@@ -138,14 +142,16 @@ export function ProfileForm({
           role="status"
           className={`text-sm ${state.status === "error" ? "text-rose-600" : "text-emerald-700 dark:text-emerald-400"}`}
         >
-          {state.message}
+          {state.message ??
+            (returnTo &&
+              "After saving, you go back to the posting and matching starts.")}
         </p>
         <button
           type="submit"
           disabled={pending}
           className="rounded-md bg-neutral-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-40 dark:bg-white dark:text-neutral-900"
         >
-          {pending ? "Saving…" : "Save profile"}
+          {pending ? "Saving…" : returnTo ? "Save and match" : "Save profile"}
         </button>
       </div>
     </form>
