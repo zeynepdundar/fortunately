@@ -25,7 +25,7 @@ export function ProfileTabs() {
             className={`-mb-px border-b-2 px-3 py-2 text-sm ${
               active
                 ? "border-neutral-900 font-medium text-neutral-900 dark:border-white dark:text-white"
-                : "border-transparent text-neutral-500 hover:text-neutral-900 dark:hover:text-white"
+                : "border-transparent text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white"
             }`}
           >
             {tab.label}

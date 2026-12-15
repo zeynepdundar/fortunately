@@ -94,7 +94,7 @@ async function AnalysisView({
       <div className="flex flex-col gap-2">
         <Link
           href="/analyze"
-          className="text-sm text-neutral-500 hover:text-neutral-900 dark:hover:text-white"
+          className="text-sm text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white"
         >
           ← Analyze another posting
         </Link>
@@ -120,7 +120,9 @@ async function AnalysisView({
             }}
           />
         )}
-        <p className="text-xs text-neutral-500">Analyzed {date}</p>
+        <p className="text-xs text-neutral-500 dark:text-neutral-400">
+          Analyzed {date}
+        </p>
       </div>
 
       {analysis.status === "running" && (
@@ -174,7 +176,7 @@ async function AnalysisView({
               <h2 id="requirements-heading" className="text-lg font-semibold">
                 Requirements
               </h2>
-              <p className="text-xs text-neutral-500 tabular-nums">
+              <p className="text-xs text-neutral-500 tabular-nums dark:text-neutral-400">
                 {must} must · {nice} nice
                 {matched &&
                   ` · CV match: ${verdicts.met} met · ${verdicts.partial} partial · ${verdicts.missing} missing`}
@@ -185,7 +187,7 @@ async function AnalysisView({
               stored={analysis.matches}
               yearsOfExperience={profile?.yearsOfExperience ?? null}
             />
-            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-xs text-neutral-500">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-xs text-neutral-500 dark:text-neutral-400">
               <p>
                 Something wrong or missing?{" "}
                 <a

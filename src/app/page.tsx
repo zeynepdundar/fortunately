@@ -66,7 +66,7 @@ export default async function Home() {
             <h2 id="samples-heading" className="text-lg font-semibold">
               Try a sample
             </h2>
-            <p className="mt-1 text-sm text-neutral-500">
+            <p className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
               Fictional postings matched against a fictional CV, analysed ahead
               of time. No key, no sign-up.
             </p>
@@ -98,7 +98,7 @@ export default async function Home() {
                       <span className="block text-sm font-medium">
                         {s.extraction.facts.title ?? s.id}
                       </span>
-                      <span className="block text-xs text-neutral-500">
+                      <span className="block text-xs text-neutral-500 dark:text-neutral-400">
                         {[s.extraction.facts.company, place || "Remote"]
                           .filter(Boolean)
                           .join(" · ")}
@@ -108,7 +108,7 @@ export default async function Home() {
                       <span className="block text-sm font-semibold tabular-nums">
                         {match.must.met}/{match.must.total}
                       </span>
-                      <span className="block text-xs text-neutral-500">
+                      <span className="block text-xs text-neutral-500 dark:text-neutral-400">
                         must-haves
                       </span>
                     </span>

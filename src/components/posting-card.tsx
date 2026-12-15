@@ -40,7 +40,7 @@ export function PostingCard({ posting }: { posting: ListedPosting }) {
           {facts.join(" · ")}
         </p>
 
-        <p className="mt-1.5 text-xs text-neutral-500 tabular-nums">
+        <p className="mt-1.5 text-xs text-neutral-500 tabular-nums dark:text-neutral-400">
           {matchDetail(match)}
         </p>
         <PreferenceBadges
@@ -59,12 +59,16 @@ export function PostingCard({ posting }: { posting: ListedPosting }) {
             <span className="text-2xl font-semibold tabular-nums">
               {match.must.met}/{match.must.total}
             </span>
-            <span className="text-xs text-neutral-500">must-haves met</span>
+            <span className="text-xs text-neutral-500 dark:text-neutral-400">
+              must-haves met
+            </span>
           </>
         ) : (
           <>
             <span className="text-2xl font-semibold">—</span>
-            <span className="text-xs text-neutral-500">not matched</span>
+            <span className="text-xs text-neutral-500 dark:text-neutral-400">
+              not matched
+            </span>
           </>
         )}
         <StatusSelect

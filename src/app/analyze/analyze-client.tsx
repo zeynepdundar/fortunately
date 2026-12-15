@@ -191,7 +191,7 @@ function AnalyzeForm({
           <h1 className="text-2xl font-semibold tracking-tight">
             Analyze a posting
           </h1>
-          <p className="mt-1 text-sm text-neutral-500">
+          <p className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
             Paste a job posting or start from a sample.
           </p>
         </div>
@@ -274,7 +274,7 @@ function AnalyzeForm({
             Requirements
           </h2>
           <p
-            className="text-xs text-neutral-500 tabular-nums"
+            className="text-xs text-neutral-500 tabular-nums dark:text-neutral-400"
             aria-live="polite"
           >
             {mustCount} must · {niceCount} nice
@@ -313,7 +313,7 @@ function AnalyzeForm({
             ))}
           </ol>
         ) : (
-          <div className="flex flex-1 items-center justify-center rounded-lg border border-dashed border-neutral-300 p-10 text-center text-sm text-neutral-500 dark:border-neutral-700">
+          <div className="flex flex-1 items-center justify-center rounded-lg border border-dashed border-neutral-300 p-10 text-center text-sm text-neutral-500 dark:border-neutral-700 dark:text-neutral-400">
             {isLoading
               ? "Reading the posting…"
               : "Requirements will stream in here."}
@@ -322,7 +322,9 @@ function AnalyzeForm({
         {(matching.isLoading || matching.object || matching.error) && (
           <div className="text-sm" aria-live="polite">
             {matching.isLoading && (
-              <p className="text-neutral-500">Matching against your CV…</p>
+              <p className="text-neutral-500 dark:text-neutral-400">
+                Matching against your CV…
+              </p>
             )}
             {!matching.isLoading && matching.object && (
               <p className="text-neutral-600 tabular-nums dark:text-neutral-400">

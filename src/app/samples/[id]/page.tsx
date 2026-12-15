@@ -53,7 +53,7 @@ async function SampleView({ params }: { params: Promise<{ id: string }> }) {
       <div className="flex flex-col gap-2">
         <Link
           href="/"
-          className="text-sm text-neutral-500 hover:text-neutral-900 dark:hover:text-white"
+          className="text-sm text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white"
         >
           ← All samples
         </Link>
@@ -64,7 +64,7 @@ async function SampleView({ params }: { params: Promise<{ id: string }> }) {
           {extraction.facts.title ?? "Untitled posting"}
         </h1>
         <FactsBar facts={extraction.facts} />
-        <p className="text-xs text-neutral-500">
+        <p className="text-xs text-neutral-500 dark:text-neutral-400">
           {sample.provider} / {sample.model} · {sample.extractPromptVersion} ·{" "}
           {sample.matchPromptVersion}
         </p>

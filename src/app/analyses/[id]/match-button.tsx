@@ -63,7 +63,7 @@ export function MatchButton({
         {matching.isLoading ? "Matching…" : "Match with my CV"}
       </button>
       {matching.isLoading && done > 0 && (
-        <p className="text-xs text-neutral-500 tabular-nums">
+        <p className="text-xs text-neutral-500 tabular-nums dark:text-neutral-400">
           {done} requirements checked, results appear below
         </p>
       )}

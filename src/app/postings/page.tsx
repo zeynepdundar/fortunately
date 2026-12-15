@@ -22,7 +22,7 @@ export default function PostingsPage() {
     <Page>
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Postings</h1>
-        <p className="mt-1 text-sm text-neutral-500">
+        <p className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
           New postings ranked by how many must-haves your CV proves, then the
           ones you applied to and the ones you closed.
         </p>
@@ -94,7 +94,7 @@ async function PostingsLoader() {
     return (
       <p
         role="status"
-        className="rounded-lg border border-dashed border-neutral-300 p-10 text-center text-sm text-neutral-500 dark:border-neutral-700"
+        className="rounded-lg border border-dashed border-neutral-300 p-10 text-center text-sm text-neutral-500 dark:border-neutral-700 dark:text-neutral-400"
       >
         No postings yet.{" "}
         <Link href="/analyze" className="font-medium underline">
@@ -112,7 +112,7 @@ async function PostingsLoader() {
   );
 
   const preferencesLine = (
-    <p className="text-xs text-neutral-500">
+    <p className="text-xs text-neutral-500 dark:text-neutral-400">
       {list.shown.length} shown · {list.belowThreshold.length} below threshold ·{" "}
       {list.filteredOut.length} filtered out · using{" "}
       {criteria && !criteria.isDefault
@@ -146,12 +146,12 @@ async function PostingsLoader() {
       <section aria-labelledby="to-decide" className="flex flex-col gap-3">
         <h2 id="to-decide" className="text-lg font-semibold">
           To decide{" "}
-          <span className="font-normal text-neutral-500 tabular-nums">
+          <span className="font-normal text-neutral-500 tabular-nums dark:text-neutral-400">
             ({list.toDecide})
           </span>
         </h2>
         {list.toDecide === 0 ? (
-          <p className="text-sm text-neutral-500">
+          <p className="text-sm text-neutral-500 dark:text-neutral-400">
             Nothing to decide.{" "}
             <Link href="/analyze" className="font-medium underline">
               Analyze a new posting
@@ -162,7 +162,7 @@ async function PostingsLoader() {
           <>
             {preferencesLine}
             {list.shown.length === 0 && (
-              <p className="text-sm text-neutral-500">
+              <p className="text-sm text-neutral-500 dark:text-neutral-400">
                 No posting passes your filters right now.
               </p>
             )}
@@ -185,7 +185,7 @@ async function PostingsLoader() {
         <section aria-labelledby="in-progress" className="flex flex-col gap-3">
           <h2 id="in-progress" className="text-lg font-semibold">
             In progress{" "}
-            <span className="font-normal text-neutral-500 tabular-nums">
+            <span className="font-normal text-neutral-500 tabular-nums dark:text-neutral-400">
               ({list.inProgress.length})
             </span>
           </h2>

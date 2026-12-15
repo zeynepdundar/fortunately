@@ -19,6 +19,12 @@
   }
 }
 
+/* A visible keyboard focus ring everywhere (WCAG 2.4.7, 2.4.11). */
+:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 2px;
+}
+
 body {
   background: var(--background);
   color: var(--foreground);
