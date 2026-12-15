@@ -17,7 +17,7 @@ export default function InsightsPage() {
     <Page>
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Insights</h1>
-        <p className="mt-1 text-sm text-neutral-500">
+        <p className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
           What your postings have in common. Skipped postings are left out of
           the gaps, countries and relocation.
         </p>
@@ -60,7 +60,7 @@ async function InsightsLoader() {
     return (
       <p
         role="status"
-        className="rounded-lg border border-dashed border-neutral-300 p-10 text-center text-sm text-neutral-500 dark:border-neutral-700"
+        className="rounded-lg border border-dashed border-neutral-300 p-10 text-center text-sm text-neutral-500 dark:border-neutral-700 dark:text-neutral-400"
       >
         No postings yet.{" "}
         <Link href="/analyze" className="font-medium underline">
@@ -104,7 +104,9 @@ function StatusCounts({ status }: { status: Insights["status"] }) {
             key={s}
             className="rounded-lg border border-neutral-200 px-3 py-2 dark:border-neutral-800"
           >
-            <dt className="text-xs text-neutral-500">{STATUS_LABEL[s]}</dt>
+            <dt className="text-xs text-neutral-500 dark:text-neutral-400">
+              {STATUS_LABEL[s]}
+            </dt>
             <dd className="text-xl font-semibold tabular-nums">{status[s]}</dd>
           </div>
         ))}
@@ -133,7 +135,7 @@ function BarRow({
       <span className="truncate" title={label}>
         {label}
         {badge && (
-          <span className="ml-1.5 rounded px-1 text-xs text-neutral-500 ring-1 ring-neutral-300 ring-inset dark:ring-neutral-700">
+          <span className="ml-1.5 rounded px-1 text-xs text-neutral-500 ring-1 ring-neutral-300 ring-inset dark:text-neutral-400 dark:ring-neutral-700">
             {badge}
           </span>
         )}
@@ -148,7 +150,9 @@ function BarRow({
         <span className="w-6 text-right font-medium tabular-nums">{value}</span>
       </div>
       <span />
-      <span className="text-xs text-neutral-500">{detail}</span>
+      <span className="text-xs text-neutral-500 dark:text-neutral-400">
+        {detail}
+      </span>
     </li>
   );
 }
@@ -160,17 +164,17 @@ function Gaps({ insights }: { insights: Insights }) {
     <section aria-labelledby="gaps-heading" className="flex flex-col gap-3">
       <div>
         <SectionTitle id="gaps-heading">Must-haves you miss most</SectionTitle>
-        <p className="mt-1 text-xs text-neutral-500">
+        <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
           Across {matchedPostings} posting{matchedPostings === 1 ? "" : "s"}{" "}
           matched with your CV. Bars count missing and partly met must-haves.
         </p>
       </div>
       {matchedPostings === 0 ? (
-        <p className="text-sm text-neutral-500">
+        <p className="text-sm text-neutral-500 dark:text-neutral-400">
           Match postings with your CV to see which must-haves you miss most.
         </p>
       ) : gaps.length === 0 ? (
-        <p className="text-sm text-neutral-500">
+        <p className="text-sm text-neutral-500 dark:text-neutral-400">
           Your CV proves every must-have so far.
         </p>
       ) : (
@@ -212,7 +216,7 @@ function Rejections({ rejections }: { rejections: Insights["rejections"] }) {
         <SectionTitle id="rejections-heading">
           What your rejections have in common
         </SectionTitle>
-        <p className="mt-1 text-xs text-neutral-500">
+        <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
           Must-haves your CV did not fully prove, across{" "}
           {plural(rejected, "rejection")}, next to the{" "}
           {plural(progressed, "posting")} that reached Interview or Offer. A
@@ -220,12 +224,12 @@ function Rejections({ rejections }: { rejections: Insights["rejections"] }) {
         </p>
       </div>
       {rejected < MIN_REJECTIONS ? (
-        <p className="text-sm text-neutral-500">
+        <p className="text-sm text-neutral-500 dark:text-neutral-400">
           Mark at least {MIN_REJECTIONS} postings as Rejected to see a pattern
           (you have {rejected}).
         </p>
       ) : gaps.length === 0 ? (
-        <p className="text-sm text-neutral-500">
+        <p className="text-sm text-neutral-500 dark:text-neutral-400">
           No must-have is missing in more than one rejection.
         </p>
       ) : (
@@ -292,7 +296,9 @@ function Relocation({ relocation }: { relocation: Insights["relocation"] }) {
             key={k}
             className="rounded-lg border border-neutral-200 px-3 py-2 dark:border-neutral-800"
           >
-            <dt className="text-xs text-neutral-500">{RELOCATION_LABEL[k]}</dt>
+            <dt className="text-xs text-neutral-500 dark:text-neutral-400">
+              {RELOCATION_LABEL[k]}
+            </dt>
             <dd className="text-xl font-semibold tabular-nums">
               {relocation[k]}
             </dd>

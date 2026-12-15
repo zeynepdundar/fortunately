@@ -71,7 +71,9 @@ export function RequirementRow({
           )}
           {item?.category && <Badge>{CATEGORY_LABEL[item.category]}</Badge>}
           {item?.anyOf && (item.skills?.length ?? 0) > 1 && (
-            <span className="self-center text-xs text-neutral-500">one of</span>
+            <span className="self-center text-xs text-neutral-500 dark:text-neutral-400">
+              one of
+            </span>
           )}
           {item?.skills?.map((skill, i) =>
             skill ? <Badge key={`${skill}-${i}`}>{skill}</Badge> : null,
@@ -82,7 +84,10 @@ export function RequirementRow({
         </div>
         {typeof item?.minYears === "number" &&
           yearsOfExperience !== undefined && (
-            <p className="mt-1.5 text-xs text-neutral-500" data-testid="years">
+            <p
+              className="mt-1.5 text-xs text-neutral-500 dark:text-neutral-400"
+              data-testid="years"
+            >
               {yearsOfExperience === null
                 ? `Asks ${item.minYears}+ years; add yours in Profile`
                 : `Asks ${item.minYears}+ years, you have ${yearsOfExperience}`}
@@ -104,7 +109,9 @@ export function RequirementRow({
                 </p>
               ))}
             {match.rationale && (
-              <p className="text-neutral-500">{match.rationale}</p>
+              <p className="text-neutral-500 dark:text-neutral-400">
+                {match.rationale}
+              </p>
             )}
             {match.downgradedFrom && (
               <p className="text-amber-700 dark:text-amber-400">

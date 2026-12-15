@@ -68,7 +68,7 @@ export function HowItWorks({
           onTimeUpdate={onTimeUpdate}
           aria-label={label}
         />
-        <p className="text-xs text-neutral-500">
+        <p className="text-xs text-neutral-500 dark:text-neutral-400">
           A real run on a local model (qwen3:8b with Ollama), sped up. The
           posting and the CV are fictional.
         </p>
@@ -99,7 +99,7 @@ export function HowItWorks({
               }`}
             >
               <span className="text-sm font-medium">
-                <span className="mr-1.5 text-xs text-neutral-500 tabular-nums">
+                <span className="mr-1.5 text-xs text-neutral-500 tabular-nums dark:text-neutral-400">
                   {i + 1}
                 </span>
                 {step.title}

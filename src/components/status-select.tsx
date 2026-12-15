@@ -28,7 +28,10 @@ export function StatusSelect({
   return (
     <div className={`flex flex-col items-end gap-1 ${className}`}>
       <div className="flex items-center gap-2">
-        <label htmlFor={id} className="text-xs text-neutral-500">
+        <label
+          htmlFor={id}
+          className="text-xs text-neutral-500 dark:text-neutral-400"
+        >
           Status
         </label>
         <div className="relative">
@@ -66,7 +69,7 @@ export function StatusSelect({
           <svg
             aria-hidden="true"
             viewBox="0 0 16 16"
-            className="pointer-events-none absolute top-1/2 right-2 size-3.5 -translate-y-1/2 text-neutral-500"
+            className="pointer-events-none absolute top-1/2 right-2 size-3.5 -translate-y-1/2 text-neutral-500 dark:text-neutral-400"
           >
             <path
               d="M4 6l4 4 4-4"

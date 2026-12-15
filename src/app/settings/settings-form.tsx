@@ -78,7 +78,10 @@ export function SettingsForm() {
             <option key={m} value={m} />
           ))}
         </datalist>
-        <p id="model-help" className="text-xs text-neutral-500">
+        <p
+          id="model-help"
+          className="text-xs text-neutral-500 dark:text-neutral-400"
+        >
           A small, fast model is enough for extraction and keeps costs low.
         </p>
       </div>
@@ -97,7 +100,10 @@ export function SettingsForm() {
             <label htmlFor="thinking" className="font-medium">
               Thinking mode
             </label>
-            <p id="thinking-help" className="text-xs text-neutral-500">
+            <p
+              id="thinking-help"
+              className="text-xs text-neutral-500 dark:text-neutral-400"
+            >
               Lets the model reason before answering. Slower; off is usually
               enough for extracting requirements.
             </p>
@@ -130,7 +136,10 @@ export function SettingsForm() {
               {showKey ? "Hide" : "Show"}
             </button>
           </div>
-          <p id="api-key-help" className="text-xs text-neutral-500">
+          <p
+            id="api-key-help"
+            className="text-xs text-neutral-500 dark:text-neutral-400"
+          >
             Stored only in this browser tab&apos;s session storage and sent with
             each request. It is never saved or logged on the server, and it is
             gone when you close the tab.
@@ -162,7 +171,7 @@ export function SettingsForm() {
               Ready to analyze.
             </span>
           ) : (
-            <span className="text-neutral-500">
+            <span className="text-neutral-500 dark:text-neutral-400">
               Add a model and a key to start.
             </span>
           )}

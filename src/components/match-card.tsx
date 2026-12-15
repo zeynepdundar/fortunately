@@ -44,7 +44,7 @@ export function MatchCard({
           <div className="mt-1 flex flex-col gap-2" data-testid="gaps">
             {gaps.map((g) => (
               <div key={g.label}>
-                <h3 className="text-xs font-medium text-neutral-500">
+                <h3 className="text-xs font-medium text-neutral-500 dark:text-neutral-400">
                   {g.label}
                 </h3>
                 <ul className="mt-0.5 list-disc pl-4 text-sm">
@@ -61,7 +61,7 @@ export function MatchCard({
           </p>
         )}
         {match.nice.total > 0 && (
-          <p className="mt-1 text-xs text-neutral-500 tabular-nums">
+          <p className="mt-1 text-xs text-neutral-500 tabular-nums dark:text-neutral-400">
             {match.nice.met} of {match.nice.total} nice-to-haves met
           </p>
         )}
@@ -77,7 +77,9 @@ export function MatchCard({
         >
           {match.must.met}/{match.must.total}
         </span>
-        <span className="text-xs text-neutral-500">must-haves met</span>
+        <span className="text-xs text-neutral-500 dark:text-neutral-400">
+          must-haves met
+        </span>
       </div>
     </section>
   );

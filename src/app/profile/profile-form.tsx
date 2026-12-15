@@ -78,7 +78,10 @@ export function ProfileForm({
             className={inputClass}
             spellCheck={false}
           />
-          <p id="countries-help" className="text-xs text-neutral-500">
+          <p
+            id="countries-help"
+            className="text-xs text-neutral-500 dark:text-neutral-400"
+          >
             Two-letter country codes, separated by commas.
           </p>
           <FieldError
@@ -101,7 +104,10 @@ export function ProfileForm({
           <label htmlFor="relocation" className="font-medium">
             I need relocation support
           </label>
-          <p id="relocation-help" className="text-xs text-neutral-500">
+          <p
+            id="relocation-help"
+            className="text-xs text-neutral-500 dark:text-neutral-400"
+          >
             Used by the relocation filter and score.
           </p>
         </div>
@@ -129,7 +135,10 @@ export function ProfileForm({
           aria-describedby="cv-help cv-error"
           className="min-h-80 rounded-md border border-neutral-300 bg-transparent p-3 font-mono text-xs leading-relaxed dark:border-neutral-700"
         />
-        <p id="cv-help" className="text-xs text-neutral-500 tabular-nums">
+        <p
+          id="cv-help"
+          className="text-xs text-neutral-500 tabular-nums dark:text-neutral-400"
+        >
           {lineCount} lines · {cvText.length.toLocaleString("en")} /{" "}
           {CV_MAX_CHARS.toLocaleString("en")} characters. Each non-empty line
           gets a number; matches cite these numbers as evidence.

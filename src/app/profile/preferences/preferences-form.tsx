@@ -119,7 +119,7 @@ export function PreferencesForm({
           <h2 id="must-heading" className="text-base font-semibold">
             Must-haves
           </h2>
-          <p className="text-sm text-neutral-500">
+          <p className="text-sm text-neutral-500 dark:text-neutral-400">
             Postings are ranked by facts from your CV match: fewest missing
             must-haves first, then the share of must-haves and nice-to-haves
             your CV proves.
@@ -145,7 +145,7 @@ export function PreferencesForm({
             <option value={2}>Up to 2</option>
             <option value={3}>Up to 3</option>
           </select>
-          <span className="text-xs text-neutral-500">
+          <span className="text-xs text-neutral-500 dark:text-neutral-400">
             More than this goes to Below threshold.
           </span>
         </div>
@@ -159,7 +159,7 @@ export function PreferencesForm({
           <h2 id="preferences-heading" className="text-base font-semibold">
             Where and how you want to work
           </h2>
-          <p className="text-sm text-neutral-500">
+          <p className="text-sm text-neutral-500 dark:text-neutral-400">
             These show as a badge on each posting, or hide postings that do not
             fit.
           </p>
@@ -167,7 +167,7 @@ export function PreferencesForm({
 
         <div className="flex flex-col gap-2">
           <h3 className="text-sm font-medium">Relocation</h3>
-          <p className="text-xs text-neutral-500">
+          <p className="text-xs text-neutral-500 dark:text-neutral-400">
             {profile.relocationNeeded
               ? "Your profile says you need relocation support."
               : "Your profile says you do not need relocation, so this is not checked."}{" "}
@@ -185,7 +185,7 @@ export function PreferencesForm({
 
         <div className="flex flex-col gap-2">
           <h3 className="text-sm font-medium">Country</h3>
-          <p className="text-xs text-neutral-500">
+          <p className="text-xs text-neutral-500 dark:text-neutral-400">
             {profile.targetCountries.length > 0
               ? `Target countries: ${profile.targetCountries.join(", ")}.`
               : "No target countries in your profile, so this is not checked."}{" "}
@@ -234,7 +234,7 @@ export function PreferencesForm({
           Preview
         </h2>
         {analyses.length === 0 ? (
-          <p className="text-sm text-neutral-500">
+          <p className="text-sm text-neutral-500 dark:text-neutral-400">
             No postings yet.{" "}
             <Link href="/analyze" className="underline">
               Analyze a posting
