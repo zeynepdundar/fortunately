@@ -2,6 +2,7 @@
 
 import { useObject } from "@ai-sdk/react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { FactsBar } from "@/components/facts-bar";
 import { RequirementRow } from "@/components/requirement-row";
@@ -23,7 +24,41 @@ import { useHydrated } from "@/lib/use-hydrated";
 import { useSettings } from "@/stores/settings";
 import { Page } from "@/components/page";
 
+/**
+ * Next keeps this page alive (hidden) across navigations. Coming back through a link
+ * or the menu after an analysis has finished starts a fresh form: the result already
+ * has its own page. A running analysis, a draft and browser Back are left as they were.
+ */
 export function AnalyzeClient({ samples }: { samples: SamplePosting[] }) {
+  // Changes on link/menu navigations to this page, not on Back/Forward.
+  const { bfcacheId } = useRouter();
+  const [finished, setFinished] = useState(false);
+  const [seenId, setSeenId] = useState(bfcacheId);
+  const [formKey, setFormKey] = useState(bfcacheId);
+  if (bfcacheId !== seenId) {
+    setSeenId(bfcacheId);
+    if (finished) {
+      setFormKey(bfcacheId);
+      setFinished(false);
+    }
+  }
+  return (
+    <AnalyzeForm
+      key={formKey}
+      samples={samples}
+      onFinishedChange={setFinished}
+    />
+  );
+}
+
+function AnalyzeForm({
+  samples,
+  onFinishedChange,
+}: {
+  samples: SamplePosting[];
+  /** true once a submitted analysis is done and the posting text is unchanged since. */
+  onFinishedChange: (finished: boolean) => void;
+}) {
   const [posting, setPosting] = useState("");
   const [inputError, setInputError] = useState<string | null>(null);
   const [firstItemMs, setFirstItemMs] = useState<number | null>(null);
@@ -138,6 +173,16 @@ export function AnalyzeClient({ samples }: { samples: SamplePosting[] }) {
     matching.clear();
     submit(parsed.data);
   }
+
+  const finished =
+    submittedPosting !== "" &&
+    posting === submittedPosting &&
+    !isLoading &&
+    !error &&
+    !matching.isLoading;
+  useEffect(() => {
+    onFinishedChange(finished);
+  }, [finished, onFinishedChange]);
 
   return (
     <Page width="wide" className="grid gap-8 lg:grid-cols-2">
