@@ -2,6 +2,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { LanguageModel } from "ai";
 import pkg from "../../package.json";
 import type { McpConfig } from "./config";
+import { registerReadTools } from "./read-tools";
 
 /** Everything a tool needs: the settings and the model built from them. */
 export type McpContext = {
@@ -19,7 +20,6 @@ export function createServer(context: McpContext): McpServer {
     { name: "fortunately", title: "Fortunately", version: pkg.version },
     { instructions: SERVER_INSTRUCTIONS },
   );
-  // Tools, resources and prompts are registered here with `context` (T5 to T7).
-  void context;
+  registerReadTools(server, context);
   return server;
 }

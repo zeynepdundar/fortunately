@@ -2,7 +2,7 @@ import "server-only";
 import { eq, sql } from "drizzle-orm";
 import { getDb } from "@/db";
 import { cvs, profiles } from "@/db/schema";
-import { toNumberedLines } from "@/lib/cv";
+import { toNumberedLines, type CvLine } from "@/lib/cv";
 import {
   parseStoredCriteria,
   type CriteriaConfig,
@@ -47,6 +47,19 @@ export async function getProfile(
           }
         : null,
   };
+}
+
+/** The active CV's numbered lines, fixed at upload: the numbers evidence refers to. */
+export async function getActiveCvLines(
+  workspaceId: string,
+): Promise<CvLine[] | null> {
+  const [row] = await getDb()
+    .select({ lines: cvs.lines })
+    .from(profiles)
+    .innerJoin(cvs, eq(profiles.activeCvId, cvs.id))
+    .where(eq(profiles.workspaceId, workspaceId))
+    .limit(1);
+  return row?.lines ?? null;
 }
 
 /**
