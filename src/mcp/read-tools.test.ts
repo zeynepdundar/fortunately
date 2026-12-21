@@ -50,6 +50,9 @@ const analyses: ListedAnalysis[] = [
   },
 ];
 
+// The server also registers the analysis tools; this file does not run them.
+vi.mock("@/lib/services/analyze", () => ({ extractAndSave: vi.fn() }));
+vi.mock("@/lib/services/match", () => ({ matchAndSave: vi.fn() }));
 vi.mock("@/lib/persistence/postings", () => ({
   listLatestAnalyses: vi.fn(async () => analyses),
 }));

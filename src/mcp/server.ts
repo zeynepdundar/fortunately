@@ -1,6 +1,7 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { LanguageModel } from "ai";
 import pkg from "../../package.json";
+import { registerAnalyzeTools } from "./analyze-tools";
 import type { McpConfig } from "./config";
 import { registerReadTools } from "./read-tools";
 
@@ -21,5 +22,6 @@ export function createServer(context: McpContext): McpServer {
     { instructions: SERVER_INSTRUCTIONS },
   );
   registerReadTools(server, context);
+  registerAnalyzeTools(server, context);
   return server;
 }
