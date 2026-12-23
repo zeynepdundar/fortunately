@@ -123,8 +123,9 @@ async function McpSetup() {
         model, add{" "}
         <code className="font-mono text-xs">FORTUNATELY_PROVIDER</code> and{" "}
         <code className="font-mono text-xs">FORTUNATELY_MODEL</code> to{" "}
-        <code className="font-mono text-xs">env</code>. In Docker, replace the
-        folder with where you cloned Fortunately.
+        <code className="font-mono text-xs">env</code>. It runs from a clone of
+        Fortunately with its own database: with Docker Compose the database is
+        not reachable from your computer. More in the README.
       </p>
     </div>
   );
