@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { McpCard } from "./mcp-card";
 import { SettingsForm } from "./settings-form";
 import { Page } from "@/components/page";
 import { isOllamaEnabled } from "@/lib/ai/provider";
@@ -23,6 +24,9 @@ export default function SettingsPage() {
       >
         <SettingsLoader />
       </Suspense>
+      <Suspense>
+        <McpLoader />
+      </Suspense>
     </Page>
   );
 }
@@ -31,4 +35,10 @@ async function SettingsLoader() {
   // Per request: Docker sets OLLAMA_BASE_URL at run time, not at build time.
   await connection();
   return <SettingsForm ollamaEnabled={isOllamaEnabled()} />;
+}
+
+async function McpLoader() {
+  // Per request: the workspace comes from the visitor's cookie.
+  await connection();
+  return <McpCard />;
 }
