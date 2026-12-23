@@ -3,7 +3,9 @@ import type { LanguageModel } from "ai";
 import pkg from "../../package.json";
 import { registerAnalyzeTools } from "./analyze-tools";
 import type { McpConfig } from "./config";
+import { registerPrompts } from "./prompts";
 import { registerReadTools } from "./read-tools";
+import { registerStatusTool } from "./status-tool";
 
 /** Everything a tool needs: the settings and the model built from them. */
 export type McpContext = {
@@ -23,5 +25,7 @@ export function createServer(context: McpContext): McpServer {
   );
   registerReadTools(server, context);
   registerAnalyzeTools(server, context);
+  registerStatusTool(server, context);
+  registerPrompts(server);
   return server;
 }
