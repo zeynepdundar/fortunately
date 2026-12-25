@@ -18,6 +18,7 @@ Paste a job posting. Fortunately streams out the requirements as they are extrac
 - **Application tracking** — New, Applied, Interview, Offer, Rejected or Skipped per posting, so the list stays a short "to decide" queue.
 - **Insights** — the must-haves you miss most, where the jobs are and how many offer relocation.
 - **Excel export** — your postings and the requirements they share, grouped Missing / Partial / Met, must-haves first.
+- **MCP server** — check postings, list them and record decisions from Claude Desktop, Claude Code or Cursor; everything lands in the same Postings page ([below](#use-from-claude-claude-code-or-cursor-mcp)).
 - **Evals** — 25 labelled synthetic postings scored for extraction precision, recall and F1 (below).
 - **Bring your own key** — Anthropic or OpenAI. Your key stays in your browser session and is sent per request; it is never stored or logged.
 - **Free local mode** — run open models with [Ollama](https://ollama.com) on your machine, no key needed.
@@ -99,6 +100,72 @@ pnpm dev
 ```
 
 Then open Settings, choose **Ollama (local)** and keep the model as `qwen3:8b`.
+
+## Use from Claude, Claude Code or Cursor (MCP)
+
+Fortunately ships an [MCP](https://modelcontextprotocol.io) server, so an AI assistant can do what the web app does: analyse a posting, match it to your CV with the lines that prove it, and keep your Postings list up to date. It runs on your computer over stdio and uses the same database, CV and preferences as the web app.
+
+|                               | What it does                                                                                                                    |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `check_fit`                   | Analyse a posting and match it to your CV in one step: must-haves met, the missing ones, and the CV lines behind every verdict. |
+| `extract_requirements`        | Read a posting into facts and must-have / nice-to-have requirements, and save it.                                               |
+| `match_cv`                    | Match a saved posting to your CV. A cited line that does not exist turns the verdict into Missing.                              |
+| `list_postings`               | Your postings in the Postings page's order, filtered by section or country.                                                     |
+| `get_insights`                | The must-haves you miss most, where the jobs are, relocation and statuses.                                                      |
+| `set_status`                  | Mark a posting applied, interview, offer, rejected or skipped.                                                                  |
+| `fortunately://cv`            | Resource: your CV as numbered lines.                                                                                            |
+| `fortunately://analyses/{id}` | Resource: one analysis with every verdict and its evidence.                                                                     |
+| `fit-check`                   | Prompt: check a posting, quote the evidence, then ask you whether to apply.                                                     |
+
+### Set up
+
+It needs the [from-source](#from-source) setup with a `DATABASE_URL`. With Docker Compose the database is not reachable from your machine, so the server cannot use it.
+
+1. Run the app (`pnpm dev`) and analyse a posting or save your profile once: that creates your workspace.
+2. Open **Settings → Use from Claude or Cursor**. It shows your workspace id and the exact config for this folder.
+3. Paste it:
+   - **Claude Desktop:** Settings → Developer → Edit Config, add it to `claude_desktop_config.json`, restart Claude.
+   - **Cursor:** add it to `~/.cursor/mcp.json`.
+   - **Claude Code:** run the `claude mcp add …` command from the card.
+
+The config looks like this:
+
+```json
+{
+  "mcpServers": {
+    "fortunately": {
+      "command": "pnpm",
+      "args": ["--silent", "--dir", "/path/to/fortunately", "mcp"],
+      "env": { "FORTUNATELY_WORKSPACE_ID": "your-workspace-id" }
+    }
+  }
+}
+```
+
+The server reads `DATABASE_URL` from `.env.local` in that folder. `--silent` matters: stdout carries the protocol, so pnpm must not print its banner there.
+
+### Settings
+
+| Variable                               | Default                                             |                                                 |
+| -------------------------------------- | --------------------------------------------------- | ----------------------------------------------- |
+| `FORTUNATELY_WORKSPACE_ID`             | —                                                   | Required with a database. From Settings.        |
+| `FORTUNATELY_PROVIDER`                 | `ollama`                                            | `ollama`, `anthropic` or `openai`.              |
+| `FORTUNATELY_MODEL`                    | `qwen3:8b` (Ollama), `claude-haiku-5-5` (Anthropic) | Required for OpenAI.                            |
+| `FORTUNATELY_THINKING`                 | `off`                                               | `on` lets thinking models reason first: slower. |
+| `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` | —                                                   | For those providers.                            |
+
+Add them to `env` in the config. The server checks them at start and says what is missing. It also reads `.env.local`, so an `ANTHROPIC_API_KEY` or `OPENAI_API_KEY` you keep there for evals is used too when you pick that provider.
+
+### Troubleshooting
+
+- **Claude Desktop can't find `pnpm`.** Apps started from the Dock don't get your shell's `PATH`. Put the full path in `command`: run `which pnpm` and use what it prints.
+- **A check times out.** A local model can take about a minute for `check_fit`. The server reports progress, which keeps most clients waiting; otherwise run `extract_requirements` and `match_cv` separately, or use a hosted model.
+- **The server logs.** Claude Desktop shows them under Settings → Developer, or in `~/Library/Logs/Claude/mcp-server-fortunately.log` on macOS. Everything the server prints goes to stderr.
+- **Try it without an assistant:**
+
+  ```bash
+  npx @modelcontextprotocol/inspector -e FORTUNATELY_WORKSPACE_ID=your-workspace-id pnpm --silent mcp
+  ```
 
 ## Privacy
 

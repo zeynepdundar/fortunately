@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 test("saving a key in Settings enables Analyze", async ({ page }) => {
@@ -73,4 +74,39 @@ test("Ollama model suggestions and thinking toggle", async ({ page }) => {
   await expect(page.getByLabel("Thinking mode", { exact: true })).toHaveCount(
     0,
   );
+});
+
+test("MCP card gives the config for the visitor's workspace", async ({
+  page,
+  context,
+  baseURL,
+}) => {
+  // Any well-formed id: the card reads it from the cookie and saves nothing.
+  const workspaceId = "0b5e7c1a-7d2f-4a8e-9c3b-2f6d8e4a1b90";
+  await context.addCookies([
+    { name: "fortunately_ws", value: workspaceId, url: baseURL! },
+  ]);
+  await page.goto("/settings");
+  const card = page.getByRole("region", { name: "Use from Claude or Cursor" });
+  await expect(card).toBeVisible();
+  test.skip(
+    await card.getByText("it needs the database").isVisible(),
+    "The MCP card needs DATABASE_URL.",
+  );
+
+  await expect(card.getByText(workspaceId, { exact: true })).toBeVisible();
+  const config = JSON.parse((await card.locator("#mcp-json").textContent())!);
+  expect(config.mcpServers.fortunately).toMatchObject({
+    command: "pnpm",
+    env: { FORTUNATELY_WORKSPACE_ID: workspaceId },
+  });
+  await expect(card.locator("#mcp-claude-code")).toContainText(
+    "claude mcp add --transport stdio",
+  );
+
+  const results = await new AxeBuilder({ page })
+    .include("section[aria-labelledby='mcp-heading']")
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+    .analyze();
+  expect(results.violations.map((v) => v.id)).toEqual([]);
 });
