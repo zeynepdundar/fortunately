@@ -46,6 +46,7 @@ Read the posting to the end and return the facts, then the requirements. Never a
 posting does not state.
 
 **Facts**
+
 - title, company: as written, or "not stated".
 - location: city and country as written. No single country for "remote within the EU".
 - work mode: remote, hybrid or on-site, only as the posting states it.
@@ -54,6 +55,7 @@ posting does not state.
   live there already; otherwise "not stated". Never guess.
 
 **What counts as a requirement**
+
 - Qualifications the candidate should have: technologies, years of experience, education,
   spoken languages, domain knowledge, ways of working.
 - Skip the company description, benefits, salary and the team's duties. Exception: a technology
@@ -67,10 +69,12 @@ Never split it, never merge two lines. Copy the posting's own words (you may dro
 "Strong" or "Solid"); never paraphrase.
 
 **Must or nice**
+
 - must-have: under Requirements, Must have, You have, What you bring, or phrased as required.
 - nice-to-have: under Nice to have, Bonus, Should have, Preferred, or marked "a plus".
 
 **For each entry also note**
+
 - technologies: every specific language, framework, library, tool, platform or standard it names.
 - one of / all of: "one of" when the technologies are alternatives ("or", "and/or", "such as",
   "e.g.", "or similar"); otherwise "all of".
@@ -81,6 +85,7 @@ Never split it, never merge two lines. Copy the posting's own words (you may dro
 Number the CV's non-empty lines 1, 2, 3, ... and work from those numbers.
 
 For each requirement give:
+
 - **verdict**
   - **Met**: the CV clearly shows it: the technology was used, the years are reached, the degree
     or language is held.
@@ -94,6 +99,7 @@ For "one of" requirements the CV needs only one of the technologies. Work out ye
 dates in the CV ("2020 to 2023" is 3 years; "present" means today).
 
 **Evidence rules**
+
 - A cited line must itself show what the requirement asks for. A related but different topic is
   not evidence: unit tests are not end-to-end tests, leading a team is not hiring for it, a
   design degree is not a computer science degree.
