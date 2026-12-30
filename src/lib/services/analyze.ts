@@ -1,4 +1,5 @@
 import type { LanguageModel } from "ai";
+import type { Embedder } from "@/lib/ai/embedding";
 import { EXTRACTION_PROMPT_VERSION, streamExtraction } from "@/lib/ai/extract";
 import { cleanExtraction } from "@/lib/extraction";
 import {
@@ -7,6 +8,7 @@ import {
   startAnalysis,
 } from "@/lib/persistence/analyses";
 import type { Extraction } from "@/lib/schemas";
+import { indexAnalysis } from "./index-posting";
 
 export type ExtractionInput = {
   model: LanguageModel;
@@ -20,6 +22,11 @@ export type ExtractionInput = {
    * means the extraction still runs and nothing is saved.
    */
   resolveWorkspaceId: () => Promise<string | null>;
+  /**
+   * Embeds the saved posting for search. Null or absent (Anthropic) still indexes it,
+   * for keyword search only.
+   */
+  embedder?: Embedder | null;
 };
 
 /**
@@ -59,6 +66,9 @@ export async function startExtraction(
           tokensOut: outputTokens,
         }),
       );
+      await saveSafely(async () => {
+        await indexAnalysis(analysisId, input.embedder ?? null);
+      });
     },
     onFailure: async () => {
       if (!settleOnce() || !analysisId) return;

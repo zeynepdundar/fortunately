@@ -18,7 +18,8 @@
     "db:migrate": "drizzle-kit migrate",
     "db:studio": "drizzle-kit studio",
     "eval": "tsx evals/run.ts",
-    "samples:build": "tsx scripts/build-samples.ts"
+    "samples:build": "tsx scripts/build-samples.ts",
+    "embed:backfill": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/embed-backfill.ts"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^4.0.107",

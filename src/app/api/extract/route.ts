@@ -1,6 +1,11 @@
 import { createTextStreamResponse, toTextStream } from "ai";
 import { z } from "zod";
-import { ANALYSIS_ID_HEADER, ExtractRequest } from "@/lib/api/extract-contract";
+import { getEmbedder } from "@/lib/ai/embedding";
+import {
+  ANALYSIS_ID_HEADER,
+  ExtractRequest,
+  KEY_HEADER,
+} from "@/lib/api/extract-contract";
 import { modelFromRequest } from "@/lib/api/model-access";
 import { getOrCreateWorkspaceId } from "@/lib/persistence/workspace";
 import { startExtraction } from "@/lib/services/analyze";
@@ -35,6 +40,10 @@ export async function POST(req: Request) {
     disableThinking: access.disableThinking,
     abortSignal: req.signal,
     resolveWorkspaceId: getOrCreateWorkspaceId,
+    embedder: getEmbedder({
+      provider,
+      apiKey: req.headers.get(KEY_HEADER)?.trim(),
+    }),
   });
 
   return createTextStreamResponse({

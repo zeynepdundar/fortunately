@@ -32,6 +32,9 @@ vi.mock("@/lib/ai/extract", () => ({
 vi.mock("@/lib/persistence/workspace", () => ({
   getOrCreateWorkspaceId: vi.fn(async () => null),
 }));
+vi.mock("@/lib/services/index-posting", () => ({
+  indexAnalysis: vi.fn(async () => ({ status: "not_found" })),
+}));
 vi.mock("@/lib/persistence/analyses", () => ({
   startAnalysis: vi.fn(async () => "analysis-1"),
   finishAnalysis: vi.fn(async () => {}),

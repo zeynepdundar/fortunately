@@ -160,7 +160,7 @@ function describeMatches(analysis: Analysis, matches: CheckedMatch[]) {
 /** Tools that run the model and save what it finds, as the web app does. */
 export function registerAnalyzeTools(
   server: McpServer,
-  { config, model }: McpContext,
+  { config, model, embedder }: McpContext,
 ) {
   const workspaceId = config.workspaceId;
   const extract = (posting: string, signal: AbortSignal) =>
@@ -172,6 +172,7 @@ export function registerAnalyzeTools(
       disableThinking: config.disableThinking,
       abortSignal: signal,
       resolveWorkspaceId: async () => workspaceId,
+      embedder,
     });
 
   async function match(analysisId: string, ws: string, signal: AbortSignal) {

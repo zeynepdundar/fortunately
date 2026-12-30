@@ -6,6 +6,7 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { eq } from "drizzle-orm";
 import { getDb, isDbEnabled } from "@/db";
 import { workspaces } from "@/db/schema";
+import { EMBEDDING_MODEL, getEmbedder } from "@/lib/ai/embedding";
 import { checkOllama, getModel } from "@/lib/ai/provider";
 import { readMcpConfig } from "./config";
 import { createServer } from "./server";
@@ -48,8 +49,23 @@ async function main() {
     }
   }
 
+  const embeddingModel = EMBEDDING_MODEL[config.provider];
+  if (!embeddingModel) {
+    log(
+      `${config.provider} has no embedding model: posting search uses keywords only.`,
+    );
+  } else if (
+    config.provider === "ollama" &&
+    (await checkOllama(embeddingModel)) === "model_missing"
+  ) {
+    log(
+      `Ollama doesn't have ${embeddingModel}: posting search uses keywords only. Run \`ollama pull ${embeddingModel}\`.`,
+    );
+  }
+
   const server = createServer({
     config,
+    embedder: getEmbedder({ provider: config.provider, apiKey: config.apiKey }),
     model: getModel({
       provider: config.provider,
       modelId: config.modelId,

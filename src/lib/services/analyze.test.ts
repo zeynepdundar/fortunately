@@ -47,7 +47,16 @@ vi.mock("@/lib/persistence/analyses", () => ({
   failAnalysis: vi.fn(async () => {}),
 }));
 
+vi.mock("./index-posting", () => ({
+  indexAnalysis: vi.fn(async () => ({
+    status: "indexed",
+    chunks: 1,
+    embedded: true,
+  })),
+}));
+
 const { extractAndSave } = await import("./analyze");
+const { indexAnalysis } = await import("./index-posting");
 const { startAnalysis, finishAnalysis, failAnalysis } =
   await import("@/lib/persistence/analyses");
 
@@ -116,5 +125,29 @@ describe("extractAndSave", () => {
 
     expect(finishAnalysis).toHaveBeenCalledTimes(1);
     expect(failAnalysis).not.toHaveBeenCalled();
+  });
+
+  it("indexes the saved posting for search with the given embedder", async () => {
+    const embedder = { id: "ollama:nomic-embed-text", embed: vi.fn() };
+    await extractAndSave({ ...input(async () => "ws-1"), embedder });
+
+    expect(indexAnalysis).toHaveBeenCalledWith("analysis-1", embedder);
+    expect(vi.mocked(finishAnalysis).mock.invocationCallOrder[0]).toBeLessThan(
+      vi.mocked(indexAnalysis).mock.invocationCallOrder[0],
+    );
+  });
+
+  it("keeps the extraction when indexing fails", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.mocked(indexAnalysis).mockRejectedValueOnce(new Error("db down"));
+    const result = await extractAndSave(input(async () => "ws-1"));
+
+    expect(result.extraction).not.toBeNull();
+    expect(finishAnalysis).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not index when nothing was saved", async () => {
+    await extractAndSave(input(async () => null));
+    expect(indexAnalysis).not.toHaveBeenCalled();
   });
 });

@@ -1,5 +1,6 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { LanguageModel } from "ai";
+import type { Embedder } from "@/lib/ai/embedding";
 import pkg from "../../package.json";
 import { registerAnalyzeTools } from "./analyze-tools";
 import type { McpConfig } from "./config";
@@ -11,6 +12,8 @@ import { registerStatusTool } from "./status-tool";
 export type McpContext = {
   config: McpConfig;
   model: LanguageModel;
+  /** Null when the provider has no embedding model (Anthropic): keyword search only. */
+  embedder?: Embedder | null;
 };
 
 export const SERVER_INSTRUCTIONS = `Fortunately checks how well the user's CV fits job postings.
