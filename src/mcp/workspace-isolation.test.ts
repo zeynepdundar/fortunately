@@ -4,6 +4,7 @@
  * cannot read or change another workspace's postings.
  */
 import { PGlite } from "@electric-sql/pglite";
+import { vector } from "@electric-sql/pglite-pgvector";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { simulateReadableStream } from "ai";
@@ -14,7 +15,7 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import * as schema from "@/db/schema";
 import type { McpConfig } from "./config";
 
-const db = drizzle(new PGlite(), { schema });
+const db = drizzle(new PGlite({ extensions: { vector } }), { schema });
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/db", () => ({ isDbEnabled: () => true, getDb: () => db }));

@@ -1,5 +1,8 @@
+import { sql } from "drizzle-orm";
 import {
   boolean,
+  customType,
+  index,
   integer,
   jsonb,
   numeric,
@@ -8,6 +11,7 @@ import {
   text,
   timestamp,
   uuid,
+  vector,
   type AnyPgColumn,
 } from "drizzle-orm/pg-core";
 
@@ -182,3 +186,54 @@ export const profiles = pgTable("profiles", {
     .notNull()
     .defaultNow(),
 });
+
+/** Fixed by the pgvector column: every embedding model must produce this many dimensions. */
+export const EMBEDDING_DIMENSIONS = 768;
+
+export const chunkKind = pgEnum("chunk_kind", ["requirement", "section"]);
+
+const tsvector = customType<{ data: string }>({ dataType: () => "tsvector" });
+
+/**
+ * A searchable piece of a posting: one requirement, or one paragraph of the posting text.
+ * `tsv` serves keyword search and always exists; `embedding` serves semantic search and is
+ * null when no embedding model is configured (Anthropic has none).
+ */
+export const postingChunks = pgTable(
+  "posting_chunks",
+  {
+    id: id(),
+    workspaceId: uuid("workspace_id").references(() => workspaces.id, {
+      onDelete: "cascade",
+    }),
+    postingId: uuid("posting_id")
+      .notNull()
+      .references(() => postings.id, { onDelete: "cascade" }),
+    /** The analysis whose requirements were chunked; re-analysing replaces the chunks. */
+    analysisId: uuid("analysis_id")
+      .notNull()
+      .references(() => analyses.id, { onDelete: "cascade" }),
+    requirementId: uuid("requirement_id").references(() => requirements.id, {
+      onDelete: "cascade",
+    }),
+    kind: chunkKind("kind").notNull(),
+    position: integer("position").notNull(),
+    text: text("text").notNull(),
+    embedding: vector("embedding", { dimensions: EMBEDDING_DIMENSIONS }),
+    /** e.g. "ollama:nomic-embed-text"; chunks from another model are re-embedded. */
+    embeddingModel: text("embedding_model"),
+    tsv: tsvector("tsv")
+      .notNull()
+      .generatedAlwaysAs(sql`to_tsvector('english', "text")`),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index("posting_chunks_workspace_idx").on(t.workspaceId),
+    index("posting_chunks_posting_idx").on(t.postingId),
+    index("posting_chunks_embedding_idx").using(
+      "hnsw",
+      t.embedding.op("vector_cosine_ops"),
+    ),
+    index("posting_chunks_tsv_idx").using("gin", t.tsv),
+  ],
+);

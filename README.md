@@ -75,7 +75,7 @@ Either way, choose Ollama and `qwen3:8b` in Settings. Your posting and CV stay o
 
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fzeynepdundar%2Ffortunately&project-name=fortunately&repository-name=fortunately)
 
-Add a `DATABASE_URL` (Neon or any Postgres) in the project settings and run `pnpm db:migrate` against it once to keep postings; without it, analysis works and nothing is saved.
+Add a `DATABASE_URL` (Neon, or any Postgres with the pgvector extension) in the project settings and run `pnpm db:migrate` against it once to keep postings; without it, analysis works and nothing is saved.
 
 ### From source
 
@@ -83,7 +83,7 @@ Requires Node 22+ and pnpm.
 
 ```bash
 pnpm install
-cp .env.example .env.local   # optional: DATABASE_URL (Neon or any Postgres)
+cp .env.example .env.local   # optional: DATABASE_URL (Neon, or Postgres with pgvector)
 pnpm db:migrate   # only with DATABASE_URL
 pnpm dev
 ```
