@@ -295,9 +295,9 @@ function MatchSummary({
   const hidden = evaluation.preferences.filter((p) => p.hidden);
   const status =
     evaluation.bucket === "filtered_out"
-      ? `Hidden from Postings because ${hidden.map((p) => hiddenReason(p, facts)).join(" and ")}`
+      ? `Hidden from Job postings because ${hidden.map((p) => hiddenReason(p, facts)).join(" and ")}`
       : evaluation.bucket === "below_threshold"
-        ? `Below threshold in Postings: ${evaluation.belowThreshold.join(", ")}`
+        ? `Below threshold in Job postings: ${evaluation.belowThreshold.join(", ")}`
         : `Using ${usingDefaults ? "the default preferences" : "your preferences"}`;
 
   return (

@@ -16,13 +16,13 @@ import { readWorkspaceId } from "@/lib/persistence/workspace";
 import { PostingSearch } from "./posting-search";
 import { Page } from "@/components/page";
 
-export const metadata: Metadata = { title: "Postings — Fortunately" };
+export const metadata: Metadata = { title: "Job postings — Fortunately" };
 
 export default function PostingsPage() {
   return (
     <Page>
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Postings</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Job postings</h1>
         <p className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
           New postings ranked by how many must-haves your CV proves, then the
           ones you applied to and the ones you closed.

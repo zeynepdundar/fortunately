@@ -6,14 +6,14 @@ test("postings page explains the database requirement without DATABASE_URL", asy
 }) => {
   await page.goto("/postings");
   await expect(
-    page.getByRole("heading", { name: "Postings", exact: true }),
+    page.getByRole("heading", { name: "Job postings", exact: true }),
   ).toBeVisible();
   await expect(page.getByRole("status")).toContainText("DATABASE_URL");
 });
 
 test("header links to the postings page", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("link", { name: "Postings", exact: true }).click();
+  await page.getByRole("link", { name: "Job postings", exact: true }).click();
   await expect(page).toHaveURL(/\/postings$/);
 });
 

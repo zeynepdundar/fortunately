@@ -24,7 +24,7 @@ export async function saveCriteriaAction(
     refresh();
     return {
       ok: true,
-      message: "Preferences saved. Postings now use them.",
+      message: "Preferences saved. Job postings now use them.",
     };
   } catch (error) {
     console.error(

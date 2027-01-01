@@ -77,7 +77,7 @@ const WORK_MODE_WORD = {
   onsite: "on-site",
 } as const;
 
-/** Why one preference hides a posting, phrased to follow "Hidden from Postings because …". */
+/** Why one preference hides a posting, phrased to follow "Hidden from Job postings because …". */
 export function hiddenReason(
   preference: Pick<PreferenceResult, "id" | "status">,
   facts: Pick<PostingFacts, "country" | "workMode">,

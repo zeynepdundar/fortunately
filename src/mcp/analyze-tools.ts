@@ -85,7 +85,7 @@ function describeExtraction(analysisId: string | null, e: Extraction) {
   const summary = [
     `${jobName(e.facts)}${where ? ` (${where})` : ""}: ${must.length} must-haves, ${nice.length} nice-to-haves.`,
     analysisId
-      ? `Saved as ${analysisUri(analysisId)}; it is on the web app's Postings page. Run match_cv with this analysisId to check it against the CV.`
+      ? `Saved as ${analysisUri(analysisId)}; it is on the web app's Job postings page. Run match_cv with this analysisId to check it against the CV.`
       : "Not saved: there is no database here.",
   ].join("\n");
   return result(summary, {
@@ -195,7 +195,7 @@ export function registerAnalyzeTools(
     {
       title: "Extract requirements",
       description: `Read a job posting and pull out its facts (title, company, location, work mode, relocation) and its must-have and nice-to-have requirements.
-The analysis is saved in the user's workspace and appears on the web app's Postings page. It does not look at the CV: use match_cv next, or check_fit to do both.`,
+The analysis is saved in the user's workspace and appears on the web app's Job postings page. It does not look at the CV: use match_cv next, or check_fit to do both.`,
       inputSchema: { posting: POSTING },
       annotations: {
         readOnlyHint: false,
@@ -236,7 +236,7 @@ Lines the model cites are checked against the CV: a citation of a line that does
     {
       title: "Check fit",
       description: `Analyse a job posting and match it against the user's CV in one step: extract_requirements, then match_cv.
-Returns how many must-haves and nice-to-haves the CV meets, the missing must-haves and, for each requirement, the CV lines that back the verdict. The posting is saved to the web app's Postings page.`,
+Returns how many must-haves and nice-to-haves the CV meets, the missing must-haves and, for each requirement, the CV lines that back the verdict. The posting is saved to the web app's Job postings page.`,
       inputSchema: { posting: POSTING },
       annotations: {
         readOnlyHint: false,

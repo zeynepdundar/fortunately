@@ -80,7 +80,7 @@ describe("set_status", () => {
 
     expect(setPostingStatus).toHaveBeenCalledWith(WS, P1, "applied");
     expect(text).toBe(
-      "Frontend Engineer · Acme: New → Applied. It is under In progress on the web app's Postings page.",
+      "Frontend Engineer · Acme: New → Applied. It is under In progress on the web app's Job postings page.",
     );
     expect(data).toMatchObject({
       postingId: P1,

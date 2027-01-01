@@ -18,7 +18,7 @@ Paste a job posting. Fortunately streams out the requirements as they are extrac
 - **Application tracking** — New, Applied, Interview, Offer, Rejected or Skipped per posting, so the list stays a short "to decide" queue.
 - **Insights** — the must-haves you miss most, where the jobs are and how many offer relocation.
 - **Excel export** — your postings and the requirements they share, grouped Missing / Partial / Met, must-haves first.
-- **MCP server** — check postings, list them and record decisions from Claude Desktop, Claude Code or Cursor; everything lands in the same Postings page ([below](#use-from-claude-claude-code-or-cursor-mcp)).
+- **MCP server** — check postings, list them and record decisions from Claude Desktop, Claude Code or Cursor; everything lands on the same Job postings page ([below](#use-from-claude-claude-code-or-cursor-mcp)).
 - **Evals** — 25 labelled synthetic postings scored for extraction precision, recall and F1 (below).
 - **Bring your own key** — Anthropic or OpenAI. Your key stays in your browser session and is sent per request; it is never stored or logged.
 - **Free local mode** — run open models with [Ollama](https://ollama.com) on your machine, no key needed.
@@ -52,7 +52,7 @@ Next.js 16 (App Router) · TypeScript · Tailwind CSS · Vercel AI SDK 7 · zod 
 
 ### With Docker
 
-Runs the app with its own Postgres, so Postings, Insights and Profile work out of the box:
+Runs the app with its own Postgres, so Job postings, Insights and Profile work out of the box:
 
 ```bash
 docker compose up --build
@@ -88,7 +88,7 @@ pnpm db:migrate   # only with DATABASE_URL
 pnpm dev
 ```
 
-Without `DATABASE_URL` the analysis still works, but nothing is saved: Postings, Insights and Profile need the database.
+Without `DATABASE_URL` the analysis still works, but nothing is saved: Job postings, Insights and Profile need the database.
 
 Tests, migrations, evals and the other scripts: [CONTRIBUTING.md](CONTRIBUTING.md).
 
@@ -103,14 +103,14 @@ Then open Settings, choose **Ollama (local)** and keep the model as `qwen3:8b`.
 
 ## Use from Claude, Claude Code or Cursor (MCP)
 
-Fortunately ships an [MCP](https://modelcontextprotocol.io) server, so an AI assistant can do what the web app does: analyse a posting, match it to your CV with the lines that prove it, and keep your Postings list up to date. It runs on your computer over stdio and uses the same database, CV and preferences as the web app.
+Fortunately ships an [MCP](https://modelcontextprotocol.io) server, so an AI assistant can do what the web app does: analyse a posting, match it to your CV with the lines that prove it, and keep your Job postings list up to date. It runs on your computer over stdio and uses the same database, CV and preferences as the web app.
 
 |                               | What it does                                                                                                                    |
 | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
 | `check_fit`                   | Analyse a posting and match it to your CV in one step: must-haves met, the missing ones, and the CV lines behind every verdict. |
 | `extract_requirements`        | Read a posting into facts and must-have / nice-to-have requirements, and save it.                                               |
 | `match_cv`                    | Match a saved posting to your CV. A cited line that does not exist turns the verdict into Missing.                              |
-| `list_postings`               | Your postings in the Postings page's order, filtered by section or country.                                                     |
+| `list_postings`               | Your postings in the Job postings page's order, filtered by section or country.                                                 |
 | `get_insights`                | The must-haves you miss most, where the jobs are, relocation and statuses.                                                      |
 | `set_status`                  | Mark a posting applied, interview, offer, rejected or skipped.                                                                  |
 | `fortunately://cv`            | Resource: your CV as numbered lines.                                                                                            |

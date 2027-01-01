@@ -14,7 +14,7 @@ import {
   getProfile,
 } from "@/lib/persistence/profile";
 
-/** Where a posting sits on the web app's Postings page. */
+/** Where a posting sits on the web app's Job postings page. */
 export const SECTIONS = [
   "shown",
   "below_threshold",
@@ -82,7 +82,7 @@ export async function loadPostings(
   ];
 }
 
-/** Section names an agent may pass: one section, or a Postings page heading. */
+/** Section names an agent may pass: one section, or a Job postings page heading. */
 export function inSection(
   section: Section,
   wanted: Section | "to_decide" | "all",

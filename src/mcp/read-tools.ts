@@ -36,7 +36,7 @@ export function registerReadTools(server: McpServer, { config }: McpContext) {
     "list_postings",
     {
       title: "List postings",
-      description: `List the user's saved job postings, ranked as on the web app's Postings page: postings still to decide by must-haves met, then in progress, then closed.
+      description: `List the user's saved job postings, ranked as on the web app's Job postings page: postings still to decide by must-haves met, then in progress, then closed.
 Sections: shown (passes the user's preferences), below_threshold (too many missing must-haves), filtered_out (fails a preference such as country or relocation), in_progress (applied, interview, offer), closed (rejected, skipped).
 A posting with matched: false has not been checked against the CV yet; use match_cv.`,
       inputSchema: {
