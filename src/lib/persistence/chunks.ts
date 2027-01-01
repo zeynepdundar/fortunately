@@ -9,6 +9,8 @@ export type IndexSource = {
   postingId: string;
   workspaceId: string | null;
   postingText: string;
+  /** Job title, or the posting's first line when extraction found none. */
+  title: string | null;
   requirements: { id: string; text: string }[];
 };
 
@@ -23,6 +25,9 @@ export async function loadIndexSource(
       postingId: postings.id,
       workspaceId: postings.workspaceId,
       postingText: postings.rawText,
+      title: sql<
+        string | null
+      >`coalesce(${analyses.jobTitle}, ${postings.title})`,
     })
     .from(analyses)
     .innerJoin(postings, eq(analyses.postingId, postings.id))
@@ -95,11 +100,23 @@ export async function listAnalysesToIndex(): Promise<string[]> {
     .map((r) => r.analysisId);
 }
 
-/** Chunks with no embedding, or one from another model: they are not comparable. */
+/**
+ * Chunks with no embedding, or one from another model or input format: they are not
+ * comparable. With what embeddingInput needs.
+ */
 export async function listChunksToEmbed(embeddingModel: string, limit: number) {
   return getDb()
-    .select({ id: postingChunks.id, text: postingChunks.text })
+    .select({
+      id: postingChunks.id,
+      kind: postingChunks.kind,
+      text: postingChunks.text,
+      title: sql<
+        string | null
+      >`coalesce(${analyses.jobTitle}, ${postings.title})`,
+    })
     .from(postingChunks)
+    .innerJoin(analyses, eq(postingChunks.analysisId, analyses.id))
+    .innerJoin(postings, eq(postingChunks.postingId, postings.id))
     .where(
       or(
         isNull(postingChunks.embedding),

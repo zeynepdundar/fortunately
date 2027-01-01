@@ -113,7 +113,9 @@ describe("indexAnalysis", () => {
       ],
     ]);
     expect(rows.every((r) => r.workspaceId === workspaceId)).toBe(true);
-    expect(rows.every((r) => r.embeddingModel === "test:model")).toBe(true);
+    expect(rows.every((r) => r.embeddingModel === "test:model@ctx1")).toBe(
+      true,
+    );
     expect(rows[0].embedding).toHaveLength(EMBEDDING_DIMENSIONS);
     expect(rows[0].requirementId).not.toBeNull();
     expect(embedder.embed).toHaveBeenCalledWith(expect.any(Array), "document");
@@ -178,7 +180,7 @@ describe("backfill queries", () => {
       fakeEmbedder("old:model"),
     );
     const all = await chunksOf();
-    expect(await listChunksToEmbed("old:model", 100)).toEqual([]);
+    expect(await listChunksToEmbed("old:model@ctx1", 100)).toEqual([]);
     expect(await listChunksToEmbed("new:model", 100)).toHaveLength(all.length);
   });
 });

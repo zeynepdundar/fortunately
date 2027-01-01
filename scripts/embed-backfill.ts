@@ -14,6 +14,7 @@ import {
   listChunksToEmbed,
   setChunkEmbedding,
 } from "@/lib/persistence/chunks";
+import { embeddingInput, embeddingKey } from "@/lib/rag/chunk";
 import { indexAnalysis } from "@/lib/services/index-posting";
 
 const BATCH = 64;
@@ -46,17 +47,18 @@ async function main() {
     let embedded = 0;
     const started = performance.now();
     for (;;) {
-      const batch = await listChunksToEmbed(embedder.id, BATCH);
+      const key = embeddingKey(embedder.id);
+      const batch = await listChunksToEmbed(key, BATCH);
       if (batch.length === 0) break;
       const vectors = await embedder.embed(
-        batch.map((c) => c.text),
+        batch.map((c) => embeddingInput(c, c)),
         "document",
       );
       for (const [i, chunk] of batch.entries()) {
-        await setChunkEmbedding(chunk.id, vectors[i], embedder.id);
+        await setChunkEmbedding(chunk.id, vectors[i], key);
       }
       embedded += batch.length;
-      console.log(`  embedded ${embedded} chunks with ${embedder.id}`);
+      console.log(`  embedded ${embedded} chunks as ${key}`);
     }
     const seconds = ((performance.now() - started) / 1000).toFixed(1);
     console.log(`Embedded ${embedded} chunks in ${seconds}s`);

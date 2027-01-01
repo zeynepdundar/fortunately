@@ -130,3 +130,30 @@ function clean(text: string): string {
     .replace(/\s+/g, " ")
     .trim();
 }
+
+/**
+ * Bumped whenever embeddingInput changes: stored vectors from another format are not
+ * comparable, so the backfill re-embeds them.
+ */
+export const CHUNK_FORMAT = "ctx1";
+
+/** What is stored in embedding_model: the model and the input format it embedded. */
+export function embeddingKey(embedderId: string): string {
+  return `${embedderId}@${CHUNK_FORMAT}`;
+}
+
+/**
+ * The text that is embedded: the chunk under its posting's job title. A requirement
+ * alone ("Kafka", "Go.") carries little meaning for a vector; under "Backend Engineer
+ * (Go)" it carries more. The company name is left out: in the retrieval eval it made
+ * results worse, a made-up name adds noise. Only the vector sees this: keyword search
+ * and the results use the chunk text alone.
+ */
+export function embeddingInput(
+  chunk: { kind: ChunkDraft["kind"]; text: string },
+  posting: { title: string | null },
+): string {
+  const body =
+    chunk.kind === "requirement" ? `Requirement: ${chunk.text}` : chunk.text;
+  return posting.title ? `${posting.title}\n${body}` : body;
+}

@@ -57,6 +57,13 @@
       "when": 1798640957429,
       "tag": "0007_steady_wolfsbane",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798810306254,
+      "tag": "0008_high_ricochet",
+      "breakpoints": true
     }
   ]
 }

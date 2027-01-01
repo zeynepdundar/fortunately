@@ -27,6 +27,7 @@ vi.mock("@/db", () => ({ isDbEnabled: () => true, getDb: () => db }));
 
 const { indexAnalysis } = await import("./index-posting");
 const { searchPostings } = await import("./search-postings");
+const { distinctiveWords } = await import("@/lib/persistence/search");
 
 const TOPICS: string[][] = [
   ["kubernetes", "container", "orchestration", "docker"],
@@ -268,5 +269,38 @@ describe("workspace isolation", () => {
       embedder: topicEmbedder,
     });
     expect(titles(r)).toEqual(["Secret Kubernetes Job"]);
+  });
+});
+
+describe("distinctiveWords", () => {
+  it("drops words most chunks share, keeps rare ones and the rarest of common ones", async () => {
+    const [{ id: busy }] = await db.insert(workspaces).values({}).returning();
+    await addPosting(
+      busy,
+      "Elixir Engineer",
+      [
+        "Experience with Elixir",
+        "Experience with Phoenix",
+        "Experience with PostgreSQL",
+        "Experience with Docker",
+        "Experience with AWS",
+        "Experience with Kafka",
+        "Experience with Redis",
+      ],
+      "",
+    );
+    expect(await distinctiveWords(busy, "experience with Elixir")).toEqual([
+      "elixir",
+    ]);
+    // Every present word is common: the rarest one still searches.
+    expect(await distinctiveWords(busy, "experience")).toEqual(["experi"]);
+    // Words not in the workspace match nothing and are left out.
+    expect(await distinctiveWords(busy, "Haskell")).toEqual([]);
+  });
+
+  it("keeps every word in a small workspace", async () => {
+    expect((await distinctiveWords(ws, "Kubernetes Terraform")).sort()).toEqual(
+      ["kubernet", "terraform"],
+    );
   });
 });

@@ -1,7 +1,16 @@
 import "server-only";
-import { and, asc, eq, inArray, isNotNull, sql, type SQL } from "drizzle-orm";
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  inArray,
+  isNotNull,
+  sql,
+  type SQL,
+} from "drizzle-orm";
 import { getDb } from "@/db";
-import { analyses, postingChunks, postings } from "@/db/schema";
+import { DOTTED, analyses, postingChunks, postings } from "@/db/schema";
 import type { ApplicationStatus } from "@/lib/application-status";
 
 export type SearchFilters = {
@@ -42,6 +51,13 @@ function scope(workspaceId: string, filters: SearchFilters): SQL {
   return and(...conditions)!;
 }
 
+/**
+ * Equal scores are common in keyword ranking: break ties by newest posting, then by
+ * place in the posting, so the same search always returns the same order (random ids
+ * would not).
+ */
+const tieBreak = [desc(postingChunks.createdAt), asc(postingChunks.position)];
+
 const base = () =>
   getDb()
     .select(columns)
@@ -50,9 +66,56 @@ const base = () =>
     .innerJoin(analyses, eq(postingChunks.analysisId, analyses.id));
 
 /**
+ * A query word in more than this share of the workspace's chunks says little about
+ * which posting is meant ("experience", "team"): it is dropped, as a stopword would be.
+ * A word in only a few chunks is never common, so a small workspace keeps its words.
+ */
+export const COMMON_WORD_SHARE = 0.1;
+const MIN_COMMON_CHUNKS = 5;
+
+/**
+ * The query's words, stemmed, that appear in the workspace and are not too common there
+ * to tell postings apart. When every word that appears is common, the rarest is kept.
+ */
+export async function distinctiveWords(
+  workspaceId: string,
+  query: string,
+): Promise<string[]> {
+  const db = getDb();
+  const words = sql`regexp_replace(${query}, ${DOTTED}, ${String.raw`\1 \2`}, 'g')`;
+  const lexemes = await db
+    .select({
+      lexeme: sql<string>`q.lexeme`,
+      chunks: sql<number>`count(${postingChunks.id})::int`,
+    })
+    .from(
+      sql`(select unnest(tsvector_to_array(to_tsvector('english', ${words})))) as q(lexeme)`,
+    )
+    .leftJoin(
+      postingChunks,
+      and(
+        eq(postingChunks.workspaceId, workspaceId),
+        sql`${postingChunks.tsv} @@ quote_literal(q.lexeme)::tsquery`,
+      ),
+    )
+    .groupBy(sql`q.lexeme`)
+    .orderBy(sql`count(${postingChunks.id})`, sql`q.lexeme`);
+  if (lexemes.length === 0) return [];
+  const [{ total }] = await db
+    .select({ total: sql<number>`count(*)::int` })
+    .from(postingChunks)
+    .where(eq(postingChunks.workspaceId, workspaceId));
+  const present = lexemes.filter((l) => l.chunks > 0);
+  const limit = Math.max(total * COMMON_WORD_SHARE, MIN_COMMON_CHUNKS);
+  const kept = present.filter((l) => l.chunks <= limit);
+  return (kept.length ? kept : present.slice(0, 1)).map((l) => l.lexeme);
+}
+
+/**
  * Full-text search. The query's words are OR-ed, not AND-ed: a question ("which jobs
- * offer relocation?") rarely has all its words in one chunk. ts_rank_cd then favours
- * chunks that match more of them, close together.
+ * offer relocation?") rarely has all its words in one chunk. Words common across the
+ * workspace are dropped first; ts_rank_cd then favours chunks that match more of the
+ * rest, close together.
  */
 export async function keywordSearch(
   workspaceId: string,
@@ -60,14 +123,16 @@ export async function keywordSearch(
   filters: SearchFilters = {},
   limit = CANDIDATES,
 ): Promise<ChunkRow[]> {
-  const tsquery = sql`replace(plainto_tsquery('english', ${query})::text, '&', '|')::tsquery`;
+  const words = await distinctiveWords(workspaceId, query);
+  if (words.length === 0) return [];
+  const tsquery = sql`${words.map((w) => `'${w.replace(/'/g, "''")}'`).join(" | ")}::tsquery`;
   return base()
     .where(
       and(scope(workspaceId, filters), sql`${postingChunks.tsv} @@ ${tsquery}`),
     )
     .orderBy(
       sql`ts_rank_cd(${postingChunks.tsv}, ${tsquery}) desc`,
-      asc(postingChunks.id),
+      ...tieBreak,
     )
     .limit(limit);
 }
@@ -92,7 +157,7 @@ export async function vectorSearch(
         eq(postingChunks.embeddingModel, embeddingModel),
       ),
     )
-    .orderBy(sql`${postingChunks.embedding} <=> ${vector}`)
+    .orderBy(sql`${postingChunks.embedding} <=> ${vector}`, ...tieBreak)
     .limit(limit);
 }
 

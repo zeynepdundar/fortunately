@@ -192,6 +192,14 @@ export const EMBEDDING_DIMENSIONS = 768;
 
 export const chunkKind = pgEnum("chunk_kind", ["requirement", "section"]);
 
+/**
+ * "Vue.js", "Node.js" and "ASP.NET" are one token to Postgres, so "Vue" would not find
+ * "Vue.js". A dot between two letters or digits becomes a space, in the chunks (below)
+ * and in the query (keywordSearch).
+ */
+export const DOTTED = String.raw`(\w)\.(\w)`;
+const TSV_SOURCE = String.raw`to_tsvector('english', regexp_replace("text", '(\w)\.(\w)', '\1 \2', 'g'))`;
+
 const tsvector = customType<{ data: string }>({ dataType: () => "tsvector" });
 
 /**
@@ -222,9 +230,7 @@ export const postingChunks = pgTable(
     embedding: vector("embedding", { dimensions: EMBEDDING_DIMENSIONS }),
     /** e.g. "ollama:nomic-embed-text"; chunks from another model are re-embedded. */
     embeddingModel: text("embedding_model"),
-    tsv: tsvector("tsv")
-      .notNull()
-      .generatedAlwaysAs(sql`to_tsvector('english', "text")`),
+    tsv: tsvector("tsv").notNull().generatedAlwaysAs(sql.raw(TSV_SOURCE)),
     createdAt: createdAt(),
   },
   (t) => [

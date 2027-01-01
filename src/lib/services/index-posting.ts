@@ -3,7 +3,7 @@ import {
   loadIndexSource,
   replacePostingChunks,
 } from "@/lib/persistence/chunks";
-import { chunkPosting } from "@/lib/rag/chunk";
+import { chunkPosting, embeddingInput, embeddingKey } from "@/lib/rag/chunk";
 
 export type IndexResult =
   | { status: "indexed"; chunks: number; embedded: boolean }
@@ -27,7 +27,7 @@ export async function indexAnalysis(
   if (embedder && drafts.length > 0) {
     try {
       vectors = await embedder.embed(
-        drafts.map((d) => d.text),
+        drafts.map((d) => embeddingInput(d, source)),
         "document",
       );
     } catch (error) {
@@ -43,7 +43,7 @@ export async function indexAnalysis(
     drafts.map((d, i) => ({
       ...d,
       embedding: vectors?.[i] ?? null,
-      embeddingModel: vectors ? embedder!.id : null,
+      embeddingModel: vectors ? embeddingKey(embedder!.id) : null,
     })),
   );
   return { status: "indexed", chunks: drafts.length, embedded: !!vectors };

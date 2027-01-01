@@ -6,7 +6,11 @@ import {
   type ChunkRow,
   type SearchFilters,
 } from "@/lib/persistence/search";
+import { embeddingKey } from "@/lib/rag/chunk";
 import { fuse, groupByPosting, type Retriever } from "@/lib/rag/fuse";
+
+/** Bumped with every change to how search ranks; the retrieval eval records it. */
+export const SEARCH_VERSION = "search-v4";
 
 export type SearchMode = "hybrid" | "keyword" | "vector";
 
@@ -123,5 +127,10 @@ async function vectorCandidates(
     );
     return null;
   }
-  return vectorSearch(workspaceId, queryVector, embedder.id, filters);
+  return vectorSearch(
+    workspaceId,
+    queryVector,
+    embeddingKey(embedder.id),
+    filters,
+  );
 }
