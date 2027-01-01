@@ -1,0 +1,215 @@
+[
+  {
+    "id": "exact-kubernetes",
+    "type": "exact",
+    "query": "Kubernetes",
+    "relevant": ["06"]
+  },
+  {
+    "id": "exact-graphql",
+    "type": "exact",
+    "query": "GraphQL",
+    "relevant": ["01", "08"]
+  },
+  {
+    "id": "exact-storybook",
+    "type": "exact",
+    "query": "Storybook",
+    "relevant": ["05"]
+  },
+  {
+    "id": "exact-kafka",
+    "type": "exact",
+    "query": "Kafka",
+    "relevant": ["06", "12"]
+  },
+  {
+    "id": "exact-laravel",
+    "type": "exact",
+    "query": "Laravel",
+    "relevant": ["13"]
+  },
+  {
+    "id": "exact-pgvector",
+    "type": "exact",
+    "query": "pgvector",
+    "relevant": ["03"]
+  },
+  {
+    "id": "exact-flutter",
+    "type": "exact",
+    "query": "Flutter",
+    "relevant": ["18"]
+  },
+  {
+    "id": "exact-terraform",
+    "type": "exact",
+    "query": "Terraform",
+    "relevant": ["08"]
+  },
+  {
+    "id": "exact-swift",
+    "type": "exact",
+    "query": "Swift",
+    "relevant": ["09", "02"]
+  },
+  {
+    "id": "exact-angular",
+    "type": "exact",
+    "query": "Angular",
+    "relevant": ["07", "22"]
+  },
+
+  {
+    "id": "meaning-moving-abroad",
+    "type": "meaning",
+    "query": "help with moving abroad",
+    "relevant": ["03", "05", "06", "09", "12", "16", "18", "20", "25"]
+  },
+  {
+    "id": "meaning-containers",
+    "type": "meaning",
+    "query": "container orchestration",
+    "relevant": ["06"]
+  },
+  {
+    "id": "meaning-shared-components",
+    "type": "meaning",
+    "query": "component library shared across product teams",
+    "relevant": ["05"]
+  },
+  {
+    "id": "meaning-fully-remote",
+    "type": "meaning",
+    "query": "fully remote jobs",
+    "relevant": ["01", "05", "08", "15", "24"]
+  },
+  {
+    "id": "meaning-phone-apps",
+    "type": "meaning",
+    "query": "apps for phones",
+    "relevant": ["02", "09", "18", "23", "25"]
+  },
+  {
+    "id": "meaning-ml",
+    "type": "meaning",
+    "query": "training machine learning models",
+    "relevant": ["10", "20"]
+  },
+  {
+    "id": "meaning-rag",
+    "type": "meaning",
+    "query": "retrieval augmented generation over documents",
+    "relevant": ["03", "14", "20"]
+  },
+  {
+    "id": "meaning-charts",
+    "type": "meaning",
+    "query": "charts and graphs in the browser",
+    "relevant": ["15"]
+  },
+  {
+    "id": "meaning-events",
+    "type": "meaning",
+    "query": "event streaming between services",
+    "relevant": ["06", "12", "16"]
+  },
+  {
+    "id": "meaning-screen-readers",
+    "type": "meaning",
+    "query": "support for screen reader users",
+    "relevant": ["01", "09"]
+  },
+  {
+    "id": "meaning-health",
+    "type": "meaning",
+    "query": "healthcare and medical products",
+    "relevant": ["01", "09"]
+  },
+  {
+    "id": "meaning-finance",
+    "type": "meaning",
+    "query": "financial services",
+    "relevant": ["02", "06", "08", "19", "20", "25"]
+  },
+  {
+    "id": "meaning-entry-level",
+    "type": "meaning",
+    "query": "entry level roles for beginners",
+    "relevant": ["04", "11", "17", "23"]
+  },
+  {
+    "id": "meaning-browser-tests",
+    "type": "meaning",
+    "query": "automated browser tests",
+    "relevant": ["01", "07"]
+  },
+
+  {
+    "id": "question-relocation",
+    "type": "question",
+    "query": "Which jobs offer relocation or visa support?",
+    "relevant": ["03", "05", "06", "09", "12", "16", "18", "20", "25"]
+  },
+  {
+    "id": "question-work-visa",
+    "type": "question",
+    "query": "Which companies sponsor work visas?",
+    "relevant": ["03", "09", "18", "20"]
+  },
+  {
+    "id": "question-german",
+    "type": "question",
+    "query": "Which postings ask for German language skills?",
+    "relevant": ["10", "13", "21"]
+  },
+  {
+    "id": "question-django",
+    "type": "question",
+    "query": "Where would I work with Python and Django?",
+    "relevant": ["19"]
+  },
+  {
+    "id": "question-mentoring",
+    "type": "question",
+    "query": "Which roles involve mentoring or leading engineers?",
+    "relevant": ["05", "12", "20", "25"]
+  },
+  {
+    "id": "question-vue",
+    "type": "question",
+    "query": "Where can I use my Vue experience?",
+    "relevant": ["04", "13", "21"]
+  },
+  {
+    "id": "question-netherlands",
+    "type": "question",
+    "query": "Which jobs are in the Netherlands?",
+    "relevant": ["03", "15"]
+  },
+  {
+    "id": "question-ios",
+    "type": "question",
+    "query": "Are there any iOS developer roles?",
+    "relevant": ["09", "25"]
+  },
+
+  {
+    "id": "none-blockchain",
+    "type": "none",
+    "query": "blockchain and smart contracts",
+    "relevant": []
+  },
+  {
+    "id": "none-rails",
+    "type": "none",
+    "query": "Ruby on Rails",
+    "relevant": []
+  },
+  {
+    "id": "none-embedded",
+    "type": "none",
+    "query": "embedded C firmware for microcontrollers",
+    "relevant": []
+  }
+]
