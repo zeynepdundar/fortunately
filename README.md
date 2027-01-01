@@ -49,6 +49,8 @@ Every column, how it is scored and how to run it: [evals/README.md](evals/README
 
 The search box on the Job postings page, and the `search_postings` MCP tool, find saved postings by what they mean: "help with moving abroad" finds "we offer a relocation package to Berlin", with no word in common. This is retrieval-augmented generation without the generation step: the app returns the passages, and you (or your assistant) read them.
 
+<p align="center"><img src="docs/search-demo.gif" width="800" alt="Screen recording: on the Job postings page, the search &quot;help with moving abroad&quot; returns five sample postings. First is one that sponsors visas and offers a relocation package to Berlin; second is one whose passage says it cannot offer relocation support or visa sponsorship."></p>
+
 - **Indexing.** When an analysis finishes, the posting is split into chunks: each requirement, and the rest in sections of about 600 characters. Each chunk is embedded under its job title and stored in Postgres with [pgvector](https://github.com/pgvector/pgvector) (768 dimensions, HNSW index), next to a full-text index.
 - **Embeddings.** Ollama `nomic-embed-text` or OpenAI `text-embedding-3-small`, through the Vercel AI SDK. Anthropic has no embedding API: with Anthropic, search is keyword only, and the page and the tool say so.
 - **Hybrid search.** Keyword search and vector search each rank the chunks; the two rankings are fused by reciprocal rank and grouped by posting. Every query stays inside your workspace.
