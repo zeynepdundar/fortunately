@@ -8,20 +8,17 @@ import { buildInsights, MIN_REJECTIONS, type Insights } from "@/lib/insights";
 import { listLatestAnalyses } from "@/lib/persistence/postings";
 import { getProfile } from "@/lib/persistence/profile";
 import { readWorkspaceId } from "@/lib/persistence/workspace";
-import { Page } from "@/components/page";
+import { Page, PageHeader } from "@/components/page";
 
 export const metadata: Metadata = { title: "Insights — Fortunately" };
 
 export default function InsightsPage() {
   return (
     <Page>
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Insights</h1>
-        <p className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
-          What your postings have in common. Skipped postings are left out of
-          the gaps, countries and relocation.
-        </p>
-      </div>
+      <PageHeader
+        title="Insights"
+        description="What your postings have in common. Skipped postings are left out of the gaps, countries and relocation."
+      />
       <Suspense
         fallback={
           <div className="h-96 animate-pulse rounded-lg bg-neutral-100 dark:bg-neutral-900" />

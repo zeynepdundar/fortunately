@@ -17,14 +17,11 @@ import { getCriteria, getProfile } from "@/lib/persistence/profile";
 import { readWorkspaceId } from "@/lib/persistence/workspace";
 import { PostingSearch } from "./posting-search";
 import { SortSelect } from "./sort-select";
-import { Page } from "@/components/page";
+import { Page, PageHeader } from "@/components/page";
 
 export const metadata: Metadata = { title: "Job postings — Fortunately" };
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
-
-const CARD =
-  "flex flex-col gap-6 rounded-2xl border border-neutral-200 p-5 sm:p-6 dark:border-neutral-800";
 
 export default function PostingsPage({
   searchParams,
@@ -35,7 +32,7 @@ export default function PostingsPage({
     <Page>
       <Suspense
         fallback={
-          <div className={CARD}>
+          <div className="flex flex-col gap-6">
             <Header exportable={false} />
             <div className="h-80 animate-pulse rounded-lg bg-neutral-100 dark:bg-neutral-900" />
           </div>
@@ -49,26 +46,22 @@ export default function PostingsPage({
 
 function Header({ exportable }: { exportable: boolean }) {
   return (
-    <div className="flex flex-wrap items-start justify-between gap-4">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-          Job postings
-        </h1>
-        <p className="mt-1.5 text-neutral-600 dark:text-neutral-400">
-          New jobs ranked by how well your CV matches their requirements.
-        </p>
-      </div>
-      {exportable && (
-        <a
-          href="/api/export"
-          download
-          className="inline-flex items-center gap-2 rounded-lg border border-neutral-200 px-4 py-2.5 text-sm font-medium hover:border-neutral-400 dark:border-neutral-700 dark:hover:border-neutral-500"
-        >
-          <DownloadIcon />
-          Export to Excel
-        </a>
-      )}
-    </div>
+    <PageHeader
+      title="Job postings"
+      description="New jobs ranked by how well your CV matches their requirements."
+      action={
+        exportable && (
+          <a
+            href="/api/export"
+            download
+            className="inline-flex items-center gap-2 rounded-lg border border-neutral-200 px-4 py-2.5 text-sm font-medium hover:border-neutral-400 dark:border-neutral-700 dark:hover:border-neutral-500"
+          >
+            <DownloadIcon />
+            Export to Excel
+          </a>
+        )
+      }
+    />
   );
 }
 
@@ -146,7 +139,7 @@ async function PostingsLoader({
   await connection();
   if (!isDbEnabled()) {
     return (
-      <div className={CARD}>
+      <div className="flex flex-col gap-6">
         <Header exportable={false} />
         <p
           role="status"
@@ -170,7 +163,7 @@ async function PostingsLoader({
 
   if (analyses.length === 0) {
     return (
-      <div className={CARD}>
+      <div className="flex flex-col gap-6">
         <Header exportable={false} />
         <p
           role="status"
@@ -220,7 +213,7 @@ async function PostingsLoader({
   );
 
   return (
-    <div className={CARD}>
+    <div className="flex flex-col gap-6">
       <Header exportable />
       <PostingSearch />
       <section
