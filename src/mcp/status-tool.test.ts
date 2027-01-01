@@ -8,6 +8,9 @@ const A1 = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const P1 = "dddddddd-dddd-4ddd-8ddd-dddddddddddd";
 
 vi.mock("@/lib/services/analyze", () => ({ extractAndSave: vi.fn() }));
+vi.mock("@/lib/services/search-postings", () => ({
+  searchPostings: vi.fn(),
+}));
 vi.mock("@/lib/services/match", () => ({ matchAndSave: vi.fn() }));
 vi.mock("@/lib/persistence/profile", () => ({
   getProfile: vi.fn(),

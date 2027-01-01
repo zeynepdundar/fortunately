@@ -55,6 +55,7 @@ describe("stdio server", () => {
         "get_insights",
         "list_postings",
         "match_cv",
+        "search_postings",
         "set_status",
       ]);
       const { prompts } = await client.listPrompts();

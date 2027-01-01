@@ -6,6 +6,7 @@ import { registerAnalyzeTools } from "./analyze-tools";
 import type { McpConfig } from "./config";
 import { registerPrompts } from "./prompts";
 import { registerReadTools } from "./read-tools";
+import { registerSearchTool } from "./search-tool";
 import { registerStatusTool } from "./status-tool";
 
 /** Everything a tool needs: the settings and the model built from them. */
@@ -27,6 +28,7 @@ export function createServer(context: McpContext): McpServer {
     { instructions: SERVER_INSTRUCTIONS },
   );
   registerReadTools(server, context);
+  registerSearchTool(server, context);
   registerAnalyzeTools(server, context);
   registerStatusTool(server, context);
   registerPrompts(server);
