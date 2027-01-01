@@ -89,6 +89,26 @@ function DownloadIcon() {
   );
 }
 
+/** The heading of New postings, In progress and Closed: one style, with the count. */
+function SectionHeading({
+  id,
+  count,
+  children,
+}: {
+  id: string;
+  count: number;
+  children: string;
+}) {
+  return (
+    <h2 id={id} className="text-lg font-semibold">
+      {children}{" "}
+      <span className="font-normal text-neutral-500 tabular-nums dark:text-neutral-400">
+        ({count})
+      </span>
+    </h2>
+  );
+}
+
 function Section({
   title,
   postings,
@@ -208,12 +228,9 @@ async function PostingsLoader({
         className="flex flex-col gap-3 border-t border-neutral-200 pt-6 dark:border-neutral-800"
       >
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-          <h2 id="new-postings" className="text-lg font-semibold">
-            New postings{" "}
-            <span className="font-normal text-neutral-500 tabular-nums dark:text-neutral-400">
-              ({list.toDecide})
-            </span>
-          </h2>
+          <SectionHeading id="new-postings" count={list.toDecide}>
+            New postings
+          </SectionHeading>
           {list.toDecide > 1 && <SortSelect value={sort} />}
         </div>
         {list.toDecide === 0 ? (
@@ -252,20 +269,23 @@ async function PostingsLoader({
           aria-labelledby="in-progress"
           className="flex flex-col gap-3 border-t border-neutral-200 pt-6 dark:border-neutral-800"
         >
-          <h2 id="in-progress" className="text-lg font-semibold">
-            In progress{" "}
-            <span className="font-normal text-neutral-500 tabular-nums dark:text-neutral-400">
-              ({list.inProgress.length})
-            </span>
-          </h2>
+          <SectionHeading id="in-progress" count={list.inProgress.length}>
+            In progress
+          </SectionHeading>
           <Section title="In progress" postings={list.inProgress} />
         </section>
       )}
 
       {list.closed.length > 0 && (
-        <div className="border-t border-neutral-200 pt-6 dark:border-neutral-800">
-          <Section title="Closed" postings={list.closed} open={false} />
-        </div>
+        <section
+          aria-labelledby="closed"
+          className="flex flex-col gap-3 border-t border-neutral-200 pt-6 dark:border-neutral-800"
+        >
+          <SectionHeading id="closed" count={list.closed.length}>
+            Closed
+          </SectionHeading>
+          <Section title="Closed" postings={list.closed} />
+        </section>
       )}
     </div>
   );
