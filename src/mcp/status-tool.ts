@@ -14,7 +14,7 @@ import { json, NO_DATABASE, toolError } from "./read-tools";
 import type { McpContext } from "./server";
 
 const SECTION_LABEL: Record<StatusGroup, string> = {
-  to_decide: "To decide",
+  to_decide: "New postings",
   in_progress: "In progress",
   closed: "Closed",
 };

@@ -7,6 +7,8 @@ import { isDbEnabled } from "@/db";
 import { DEFAULT_CRITERIA } from "@/lib/criteria/config";
 import {
   buildPostingList,
+  parsePostingSort,
+  sortNewPostings,
   toEngineProfile,
   type ListedPosting,
 } from "@/lib/criteria/postings-list";
@@ -14,28 +16,76 @@ import { listLatestAnalyses } from "@/lib/persistence/postings";
 import { getCriteria, getProfile } from "@/lib/persistence/profile";
 import { readWorkspaceId } from "@/lib/persistence/workspace";
 import { PostingSearch } from "./posting-search";
+import { SortSelect } from "./sort-select";
 import { Page } from "@/components/page";
 
 export const metadata: Metadata = { title: "Job postings — Fortunately" };
 
-export default function PostingsPage() {
+type SearchParams = Promise<Record<string, string | string[] | undefined>>;
+
+const CARD =
+  "flex flex-col gap-6 rounded-2xl border border-neutral-200 p-5 sm:p-6 dark:border-neutral-800";
+
+export default function PostingsPage({
+  searchParams,
+}: {
+  searchParams: SearchParams;
+}) {
   return (
     <Page>
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Job postings</h1>
-        <p className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
-          New postings ranked by how many must-haves your CV proves, then the
-          ones you applied to and the ones you closed.
-        </p>
-      </div>
       <Suspense
         fallback={
-          <div className="h-96 animate-pulse rounded-lg bg-neutral-100 dark:bg-neutral-900" />
+          <div className={CARD}>
+            <Header exportable={false} />
+            <div className="h-80 animate-pulse rounded-lg bg-neutral-100 dark:bg-neutral-900" />
+          </div>
         }
       >
-        <PostingsLoader />
+        <PostingsLoader searchParams={searchParams} />
       </Suspense>
     </Page>
+  );
+}
+
+function Header({ exportable }: { exportable: boolean }) {
+  return (
+    <div className="flex flex-wrap items-start justify-between gap-4">
+      <div>
+        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+          Job postings
+        </h1>
+        <p className="mt-1.5 text-neutral-600 dark:text-neutral-400">
+          New jobs ranked by how well your CV matches their requirements.
+        </p>
+      </div>
+      {exportable && (
+        <a
+          href="/api/export"
+          download
+          className="inline-flex items-center gap-2 rounded-lg border border-neutral-200 px-4 py-2.5 text-sm font-medium hover:border-neutral-400 dark:border-neutral-700 dark:hover:border-neutral-500"
+        >
+          <DownloadIcon />
+          Export to Excel
+        </a>
+      )}
+    </div>
+  );
+}
+
+function DownloadIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 20 20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="size-4"
+    >
+      <path d="M10 3v9m-3.5-3.5L10 12l3.5-3.5M4 14.5V16a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-1.5" />
+    </svg>
   );
 }
 
@@ -50,7 +100,7 @@ function Section({
 }) {
   if (postings.length === 0) return null;
   const list = (
-    <ol className="rounded-lg border border-neutral-200 px-3 dark:border-neutral-800">
+    <ol>
       {postings.map((p) => (
         <PostingCard key={p.analysis.analysisId} posting={p} />
       ))}
@@ -67,18 +117,25 @@ function Section({
   );
 }
 
-async function PostingsLoader() {
+async function PostingsLoader({
+  searchParams,
+}: {
+  searchParams: SearchParams;
+}) {
   // Always per request: depends on the visitor's cookie and the runtime DATABASE_URL.
   await connection();
   if (!isDbEnabled()) {
     return (
-      <p
-        role="status"
-        className="rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-800 dark:bg-amber-950 dark:text-amber-200"
-      >
-        The postings list reads saved analyses from Postgres. Set{" "}
-        <code className="font-mono text-xs">DATABASE_URL</code> to use it.
-      </p>
+      <div className={CARD}>
+        <Header exportable={false} />
+        <p
+          role="status"
+          className="rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-800 dark:bg-amber-950 dark:text-amber-200"
+        >
+          The postings list reads saved analyses from Postgres. Set{" "}
+          <code className="font-mono text-xs">DATABASE_URL</code> to use it.
+        </p>
+      </div>
     );
   }
 
@@ -93,23 +150,30 @@ async function PostingsLoader() {
 
   if (analyses.length === 0) {
     return (
-      <p
-        role="status"
-        className="rounded-lg border border-dashed border-neutral-300 p-10 text-center text-sm text-neutral-500 dark:border-neutral-700 dark:text-neutral-400"
-      >
-        No postings yet.{" "}
-        <Link href="/analyze" className="font-medium underline">
-          Analyze your first posting
-        </Link>
-        .
-      </p>
+      <div className={CARD}>
+        <Header exportable={false} />
+        <p
+          role="status"
+          className="rounded-lg border border-dashed border-neutral-300 p-10 text-center text-sm text-neutral-500 dark:border-neutral-700 dark:text-neutral-400"
+        >
+          No postings yet.{" "}
+          <Link href="/analyze" className="font-medium underline">
+            Analyze your first posting
+          </Link>
+          .
+        </p>
+      </div>
     );
   }
 
-  const list = buildPostingList(
-    analyses,
-    toEngineProfile(profile),
-    criteria?.config ?? DEFAULT_CRITERIA,
+  const sort = parsePostingSort((await searchParams).sort);
+  const list = sortNewPostings(
+    buildPostingList(
+      analyses,
+      toEngineProfile(profile),
+      criteria?.config ?? DEFAULT_CRITERIA,
+    ),
+    sort,
   );
 
   const preferencesLine = (
@@ -136,22 +200,22 @@ async function PostingsLoader() {
   );
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className={CARD}>
+      <Header exportable />
       <PostingSearch />
-      <a
-        href="/api/export"
-        download
-        className="w-fit rounded-md border border-neutral-300 px-3 py-1.5 text-sm font-medium dark:border-neutral-700"
+      <section
+        aria-labelledby="new-postings"
+        className="flex flex-col gap-3 border-t border-neutral-200 pt-6 dark:border-neutral-800"
       >
-        Download Excel
-      </a>
-      <section aria-labelledby="to-decide" className="flex flex-col gap-3">
-        <h2 id="to-decide" className="text-lg font-semibold">
-          To decide{" "}
-          <span className="font-normal text-neutral-500 tabular-nums dark:text-neutral-400">
-            ({list.toDecide})
-          </span>
-        </h2>
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+          <h2 id="new-postings" className="text-lg font-semibold">
+            New postings{" "}
+            <span className="font-normal text-neutral-500 tabular-nums dark:text-neutral-400">
+              ({list.toDecide})
+            </span>
+          </h2>
+          {list.toDecide > 1 && <SortSelect value={sort} />}
+        </div>
         {list.toDecide === 0 ? (
           <p className="text-sm text-neutral-500 dark:text-neutral-400">
             Nothing to decide.{" "}
@@ -184,7 +248,10 @@ async function PostingsLoader() {
       </section>
 
       {list.inProgress.length > 0 && (
-        <section aria-labelledby="in-progress" className="flex flex-col gap-3">
+        <section
+          aria-labelledby="in-progress"
+          className="flex flex-col gap-3 border-t border-neutral-200 pt-6 dark:border-neutral-800"
+        >
           <h2 id="in-progress" className="text-lg font-semibold">
             In progress{" "}
             <span className="font-normal text-neutral-500 tabular-nums dark:text-neutral-400">
@@ -195,7 +262,11 @@ async function PostingsLoader() {
         </section>
       )}
 
-      <Section title="Closed" postings={list.closed} open={false} />
+      {list.closed.length > 0 && (
+        <div className="border-t border-neutral-200 pt-6 dark:border-neutral-800">
+          <Section title="Closed" postings={list.closed} open={false} />
+        </div>
+      )}
     </div>
   );
 }

@@ -34,7 +34,7 @@ export type ListedPosting = {
 };
 
 /**
- * To decide (status New) is split by the criteria engine into shown, below threshold and
+ * New postings (status New) is split by the criteria engine into shown, below threshold and
  * filtered out. In progress and Closed keep every posting, newest status change first.
  */
 export type PostingList = {
@@ -106,6 +106,38 @@ export function buildPostingList(
       .filter((p) => group(p) === "in_progress")
       .sort(byLastChange),
     closed: listed.filter((p) => group(p) === "closed").sort(byLastChange),
+  };
+}
+
+/** How New postings are ordered: best CV match (the engine's ranking) or newest first. */
+export const POSTING_SORTS = {
+  match: "Best CV match",
+  newest: "Newest",
+} as const;
+export type PostingSort = keyof typeof POSTING_SORTS;
+
+export function parsePostingSort(value: unknown): PostingSort {
+  return value === "newest" ? "newest" : "match";
+}
+
+/**
+ * Reorder the New sections. "match" keeps buildPostingList's order; "newest" puts the
+ * latest analysis first within each section, which stays where the engine put it.
+ */
+export function sortNewPostings(
+  list: PostingList,
+  sort: PostingSort,
+): PostingList {
+  if (sort === "match") return list;
+  const newest = (ps: ListedPosting[]) =>
+    [...ps].sort(
+      (a, b) => b.analysis.createdAt.getTime() - a.analysis.createdAt.getTime(),
+    );
+  return {
+    ...list,
+    shown: newest(list.shown),
+    belowThreshold: newest(list.belowThreshold),
+    filteredOut: newest(list.filteredOut),
   };
 }
 

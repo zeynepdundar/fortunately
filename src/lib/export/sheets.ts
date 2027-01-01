@@ -27,7 +27,7 @@ const RELOCATION = {
 } as const;
 
 const SECTION: Record<string, string> = {
-  shown: "To decide",
+  shown: "New postings",
   belowThreshold: "Below threshold",
   filteredOut: "Filtered out",
   inProgress: "In progress",

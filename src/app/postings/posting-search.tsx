@@ -13,7 +13,12 @@ type State =
   | { kind: "done"; query: string; result: SearchResponse }
   | { kind: "error"; message: string };
 
-const EXAMPLES = ["relocation or visa support", "Kubernetes", "design systems"];
+const EXAMPLES = [
+  "Visa sponsorship",
+  "Relocation support",
+  "Kubernetes",
+  "Design systems",
+];
 
 /**
  * Search the saved postings by meaning and by keyword. Shows the matching passages as
@@ -28,7 +33,10 @@ export function PostingSearch() {
 
   async function search(text: string) {
     const q = text.trim();
-    if (!q) return;
+    if (!q) {
+      document.getElementById(inputId)?.focus();
+      return;
+    }
     setState({ kind: "searching" });
     const { provider, apiKey } = useSettings.getState();
     try {
@@ -62,58 +70,63 @@ export function PostingSearch() {
   }
 
   return (
-    <section aria-labelledby="search-heading" className="flex flex-col gap-3">
+    <section aria-labelledby="search-heading">
       <h2 id="search-heading" className="sr-only">
         Search your postings
       </h2>
       <form
         role="search"
         onSubmit={onSubmit}
-        className="flex flex-col gap-2 sm:flex-row"
+        className="flex flex-col gap-2 sm:flex-row sm:gap-3"
       >
         <label htmlFor={inputId} className="sr-only">
           Search your postings
         </label>
-        <input
-          id={inputId}
-          type="search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search your postings, e.g. relocation or visa support"
-          aria-describedby={hintId}
-          maxLength={500}
-          className="min-w-0 flex-1 rounded-md border border-neutral-300 bg-transparent px-3 py-2 text-sm dark:border-neutral-700"
-        />
+        <div className="relative min-w-0 flex-1">
+          <SearchIcon />
+          <input
+            id={inputId}
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search by skill, requirement or intent…"
+            aria-describedby={hintId}
+            maxLength={500}
+            className="w-full rounded-lg border border-neutral-300 bg-transparent py-3 pr-3 pl-10 text-base placeholder:text-neutral-500 focus:border-neutral-500 focus:outline-none dark:border-neutral-700 dark:placeholder:text-neutral-400 dark:focus:border-neutral-400"
+          />
+        </div>
         <button
           type="submit"
-          disabled={!query.trim() || state.kind === "searching"}
-          className="rounded-md bg-neutral-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-40 dark:bg-white dark:text-neutral-900"
+          disabled={state.kind === "searching"}
+          className="rounded-lg bg-neutral-900 px-5 py-3 text-base font-medium text-white disabled:opacity-60 dark:bg-white dark:text-neutral-900"
         >
           {state.kind === "searching" ? "Searching…" : "Search"}
         </button>
       </form>
-      <p id={hintId} className="text-xs text-neutral-500 dark:text-neutral-400">
-        Finds postings by meaning as well as by word: &ldquo;moving
-        abroad&rdquo; finds relocation. Try{" "}
-        {EXAMPLES.map((example, i) => (
-          <span key={example}>
-            {i > 0 && ", "}
-            <button
-              type="button"
-              className="underline"
-              onClick={() => {
-                setQuery(example);
-                void search(example);
-              }}
-            >
-              {example}
-            </button>
-          </span>
-        ))}
-        .
+      <p
+        id={hintId}
+        className="mt-3 text-sm text-neutral-600 dark:text-neutral-400"
+      >
+        Search by meaning, not just keywords.
       </p>
+      <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
+        <span className="text-neutral-600 dark:text-neutral-400">Try:</span>
+        {EXAMPLES.map((example) => (
+          <button
+            key={example}
+            type="button"
+            className="rounded-full border border-neutral-200 px-2.5 py-0.5 text-neutral-800 hover:border-neutral-400 dark:border-neutral-700 dark:text-neutral-200 dark:hover:border-neutral-500"
+            onClick={() => {
+              setQuery(example);
+              void search(example);
+            }}
+          >
+            {example}
+          </button>
+        ))}
+      </div>
 
-      <div aria-live="polite">
+      <div aria-live="polite" className="mt-4 empty:mt-0">
         {state.kind === "error" && (
           <p
             role="alert"
@@ -234,4 +247,21 @@ function plain(text: string): string {
     .replace(/^#{1,6}\s+/gm, "")
     .replace(/\*\*(.+?)\*\*/g, "$1")
     .replace(/__(.+?)__/g, "$1");
+}
+
+function SearchIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 20 20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      className="pointer-events-none absolute top-1/2 left-3.5 size-[18px] -translate-y-1/2 text-neutral-500 dark:text-neutral-400"
+    >
+      <circle cx="8.75" cy="8.75" r="5.75" />
+      <path d="m13 13 4 4" />
+    </svg>
+  );
 }
