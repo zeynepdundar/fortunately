@@ -13,6 +13,7 @@ import {
 import { listLatestAnalyses } from "@/lib/persistence/postings";
 import { getCriteria, getProfile } from "@/lib/persistence/profile";
 import { readWorkspaceId } from "@/lib/persistence/workspace";
+import { PostingSearch } from "./posting-search";
 import { Page } from "@/components/page";
 
 export const metadata: Metadata = { title: "Postings — Fortunately" };
@@ -136,6 +137,7 @@ async function PostingsLoader() {
 
   return (
     <div className="flex flex-col gap-8">
+      <PostingSearch />
       <a
         href="/api/export"
         download

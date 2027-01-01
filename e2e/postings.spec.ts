@@ -24,3 +24,13 @@ test("Excel export explains the database requirement without DATABASE_URL", asyn
   expect(res.status()).toBe(400);
   expect(await res.json()).toEqual({ error: "db_required" });
 });
+
+test("search explains the database requirement without DATABASE_URL", async ({
+  request,
+}) => {
+  const res = await request.post("/api/search", {
+    data: { query: "relocation", provider: "anthropic" },
+  });
+  expect(res.status()).toBe(400);
+  expect((await res.json()).error).toBe("db_required");
+});
