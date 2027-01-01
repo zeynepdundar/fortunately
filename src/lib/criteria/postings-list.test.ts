@@ -3,6 +3,8 @@ import { DEFAULT_CRITERIA } from "./config";
 import {
   buildPostingList,
   EMPTY_PROFILE,
+  parsePostingSort,
+  sortNewPostings,
   toEngineProfile,
   type ListedAnalysis,
 } from "./postings-list";
@@ -177,5 +179,39 @@ describe("toEngineProfile", () => {
       targetCountries: ["NL"],
       relocationNeeded: true,
     });
+  });
+});
+
+describe("sortNewPostings", () => {
+  const older = analysis("older", {
+    createdAt: new Date("2026-11-01T10:00:00Z"),
+  });
+  const newer = analysis("newer", {
+    createdAt: new Date("2026-11-20T10:00:00Z"),
+    matches: [{ verdict: "missing" }],
+  });
+  const ids = (ps: { analysis: ListedAnalysis }[]) =>
+    ps.map((p) => p.analysis.analysisId);
+
+  it("keeps the CV-match ranking by default", () => {
+    const list = buildPostingList([newer, older], profile, DEFAULT_CRITERIA);
+    expect(ids(sortNewPostings(list, "match").shown)).toEqual([
+      "older",
+      "newer",
+    ]);
+  });
+
+  it("puts the latest analysis first when sorted by newest", () => {
+    const list = buildPostingList([older, newer], profile, DEFAULT_CRITERIA);
+    expect(ids(sortNewPostings(list, "newest").shown)).toEqual([
+      "newer",
+      "older",
+    ]);
+  });
+
+  it("reads an unknown sort as best CV match", () => {
+    expect(parsePostingSort("newest")).toBe("newest");
+    expect(parsePostingSort("oldest")).toBe("match");
+    expect(parsePostingSort(undefined)).toBe("match");
   });
 });

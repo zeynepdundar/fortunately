@@ -22,6 +22,7 @@ export function isDbEnabled(): boolean {
  * through node-postgres.
  */
 export function getDb(): Db {
+  if (db) return db;
   const url = env.DATABASE_URL;
   if (!url) throw new Error("DATABASE_URL is not set");
   db ??= usesNeonHttp(url)
@@ -30,4 +31,12 @@ export function getDb(): Db {
         schema,
       }) as unknown as Db);
   return db;
+}
+
+/**
+ * Use another database, such as PGlite in memory, for the rest of the process. For
+ * scripts only (the retrieval eval); tests mock this module instead.
+ */
+export function setDatabase(other: unknown): void {
+  db = other as Db;
 }

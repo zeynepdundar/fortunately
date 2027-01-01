@@ -21,6 +21,11 @@ Fortunately with their own CV and saved postings: use the tools instead of the s
 - A pasted posting: run `check_fit`. Don't ask for the CV; the server already has it.
 - "What should I look at?", "which jobs fit best?": `list_postings`; for skills missed across
   postings, `get_insights`.
+- A question about what saved postings say ("which ones offer relocation?", "any that use
+  Kubernetes?"): `search_postings`. It returns passages, not answers: read them and answer from
+  their words. A passage can match the topic and still say no ("we cannot offer relocation"),
+  and the best match can be unrelated, so say when none of them answers the question. Quote the
+  passage and name its posting.
 - Quote evidence only from what the tools return or from `fortunately://cv`. The server has
   already checked every cited line: don't change a verdict, but say so if one looks wrong.
 - Run `set_status` only after the user says they applied, skipped or heard back.

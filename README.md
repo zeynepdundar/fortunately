@@ -17,9 +17,10 @@ Paste a job posting. Fortunately streams out the requirements as they are extrac
 - **Your preferences** — relocation, target countries, accepted work modes and how many missing must-haves you accept. Postings are ranked by must-haves met; the rules are plain code, not a model.
 - **Application tracking** — New, Applied, Interview, Offer, Rejected or Skipped per posting, so the list stays a short "to decide" queue.
 - **Insights** — the must-haves you miss most, where the jobs are and how many offer relocation.
+- **Search your postings** — ask "which jobs offer relocation?" and get the passages that say so, found by meaning as well as by word: embeddings in Postgres with pgvector, fused with keyword search ([below](#search-your-postings)). In the web app and over MCP.
 - **Excel export** — your postings and the requirements they share, grouped Missing / Partial / Met, must-haves first.
-- **MCP server** — check postings, list them and record decisions from Claude Desktop, Claude Code or Cursor; everything lands in the same Postings page ([below](#use-from-claude-claude-code-or-cursor-mcp)).
-- **Evals** — 25 labelled synthetic postings scored for extraction precision, recall and F1 (below).
+- **MCP server** — check postings, list them and record decisions from Claude Desktop, Claude Code or Cursor; everything lands on the same Job postings page ([below](#use-from-claude-claude-code-or-cursor-mcp)).
+- **Evals** — 25 labelled synthetic postings scored for extraction precision, recall and F1, and 35 labelled queries scored for search recall (below).
 - **Bring your own key** — Anthropic or OpenAI. Your key stays in your browser session and is sent per request; it is never stored or logged.
 - **Free local mode** — run open models with [Ollama](https://ollama.com) on your machine, no key needed.
 
@@ -44,15 +45,41 @@ The first eval run showed that the app never extracted nice-to-have requirements
 
 Every column, how it is scored and how to run it: [evals/README.md](evals/README.md).
 
+## Search your postings
+
+The search box on the Job postings page, and the `search_postings` MCP tool, find saved postings by what they mean: "help with moving abroad" finds "we offer a relocation package to Berlin", with no word in common. This is retrieval-augmented generation without the generation step: the app returns the passages, and you (or your assistant) read them.
+
+- **Indexing.** When an analysis finishes, the posting is split into chunks: each requirement, and the rest in sections of about 600 characters. Each chunk is embedded under its job title and stored in Postgres with [pgvector](https://github.com/pgvector/pgvector) (768 dimensions, HNSW index), next to a full-text index.
+- **Embeddings.** Ollama `nomic-embed-text` or OpenAI `text-embedding-3-small`, through the Vercel AI SDK. Anthropic has no embedding API: with Anthropic, search is keyword only, and the page and the tool say so.
+- **Hybrid search.** Keyword search and vector search each rank the chunks; the two rankings are fused by reciprocal rank and grouped by posting. Every query stays inside your workspace.
+- **No verdict.** A passage that matches the topic can still say no ("we cannot offer relocation"), so the page shows the passage itself.
+
+Measured on 35 labelled queries over the 25 synthetic postings, with `nomic-embed-text`:
+
+| Search              | Recall@5 | MRR  |
+| ------------------- | -------- | ---- |
+| Keyword only        | 76%      | 0.78 |
+| Vector only         | 74%      | 0.78 |
+| Hybrid (what ships) | 83%      | 0.85 |
+
+Each change since the first version, and the one thing not fixed (queries nothing fits still return their nearest postings): [evals/retrieval/README.md](evals/retrieval/README.md).
+
+Postings analysed before search existed need embedding once:
+
+```bash
+ollama pull nomic-embed-text   # about 270 MB; or use --provider openai
+pnpm embed:backfill
+```
+
 ## Stack
 
-Next.js 16 (App Router) · TypeScript · Tailwind CSS · Vercel AI SDK 7 · zod · TanStack Query · Zustand · Postgres (Neon) + Drizzle · Vitest · Playwright · GitHub Actions · Vercel
+Next.js 16 (App Router) · TypeScript · Tailwind CSS · Vercel AI SDK 7 · zod · TanStack Query · Zustand · Postgres (Neon) + pgvector + Drizzle · Model Context Protocol · Vitest · Playwright · GitHub Actions · Vercel
 
 ## Getting started
 
 ### With Docker
 
-Runs the app with its own Postgres, so Postings, Insights and Profile work out of the box:
+Runs the app with its own Postgres, so Job postings, Insights and Profile work out of the box:
 
 ```bash
 docker compose up --build
@@ -75,7 +102,7 @@ Either way, choose Ollama and `qwen3:8b` in Settings. Your posting and CV stay o
 
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fzeynepdundar%2Ffortunately&project-name=fortunately&repository-name=fortunately)
 
-Add a `DATABASE_URL` (Neon or any Postgres) in the project settings and run `pnpm db:migrate` against it once to keep postings; without it, analysis works and nothing is saved.
+Add a `DATABASE_URL` (Neon, or any Postgres with the pgvector extension) in the project settings and run `pnpm db:migrate` against it once to keep postings; without it, analysis works and nothing is saved.
 
 ### From source
 
@@ -83,34 +110,36 @@ Requires Node 22+ and pnpm.
 
 ```bash
 pnpm install
-cp .env.example .env.local   # optional: DATABASE_URL (Neon or any Postgres)
+cp .env.example .env.local   # optional: DATABASE_URL (Neon, or Postgres with pgvector)
 pnpm db:migrate   # only with DATABASE_URL
 pnpm dev
 ```
 
-Without `DATABASE_URL` the analysis still works, but nothing is saved: Postings, Insights and Profile need the database.
+Without `DATABASE_URL` the analysis still works, but nothing is saved: Job postings, Insights and Profile need the database.
 
 Tests, migrations, evals and the other scripts: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Run with a free local model (Ollama)
 
 ```bash
-ollama pull qwen3:8b   # about 5 GB; needs ~8 GB free RAM
+ollama pull qwen3:8b         # about 5 GB; needs ~8 GB free RAM
+ollama pull nomic-embed-text # about 270 MB; for search by meaning
 pnpm dev
 ```
 
-Then open Settings, choose **Ollama (local)** and keep the model as `qwen3:8b`.
+Then open Settings, choose **Ollama (local)** and keep the model as `qwen3:8b`. Without `nomic-embed-text`, analysis works and search falls back to keywords.
 
 ## Use from Claude, Claude Code or Cursor (MCP)
 
-Fortunately ships an [MCP](https://modelcontextprotocol.io) server, so an AI assistant can do what the web app does: analyse a posting, match it to your CV with the lines that prove it, and keep your Postings list up to date. It runs on your computer over stdio and uses the same database, CV and preferences as the web app.
+Fortunately ships an [MCP](https://modelcontextprotocol.io) server, so an AI assistant can do what the web app does: analyse a posting, match it to your CV with the lines that prove it, and keep your Job postings list up to date. It runs on your computer over stdio and uses the same database, CV and preferences as the web app.
 
 |                               | What it does                                                                                                                    |
 | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
 | `check_fit`                   | Analyse a posting and match it to your CV in one step: must-haves met, the missing ones, and the CV lines behind every verdict. |
 | `extract_requirements`        | Read a posting into facts and must-have / nice-to-have requirements, and save it.                                               |
 | `match_cv`                    | Match a saved posting to your CV. A cited line that does not exist turns the verdict into Missing.                              |
-| `list_postings`               | Your postings in the Postings page's order, filtered by section or country.                                                     |
+| `list_postings`               | Your postings in the Job postings page's order, filtered by section or country.                                                 |
+| `search_postings`             | Find saved postings by meaning and by word, with the passages that match. Filter by status or country.                          |
 | `get_insights`                | The must-haves you miss most, where the jobs are, relocation and statuses.                                                      |
 | `set_status`                  | Mark a posting applied, interview, offer, rejected or skipped.                                                                  |
 | `fortunately://cv`            | Resource: your CV as numbered lines.                                                                                            |
@@ -146,13 +175,13 @@ The server reads `DATABASE_URL` from `.env.local` in that folder. `--silent` mat
 
 ### Settings
 
-| Variable                               | Default                                             |                                                 |
-| -------------------------------------- | --------------------------------------------------- | ----------------------------------------------- |
-| `FORTUNATELY_WORKSPACE_ID`             | —                                                   | Required with a database. From Settings.        |
-| `FORTUNATELY_PROVIDER`                 | `ollama`                                            | `ollama`, `anthropic` or `openai`.              |
-| `FORTUNATELY_MODEL`                    | `qwen3:8b` (Ollama), `claude-haiku-5-5` (Anthropic) | Required for OpenAI.                            |
-| `FORTUNATELY_THINKING`                 | `off`                                               | `on` lets thinking models reason first: slower. |
-| `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` | —                                                   | For those providers.                            |
+| Variable                               | Default                                             |                                                                                                                                        |
+| -------------------------------------- | --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `FORTUNATELY_WORKSPACE_ID`             | —                                                   | Required with a database. From Settings.                                                                                               |
+| `FORTUNATELY_PROVIDER`                 | `ollama`                                            | `ollama`, `anthropic` or `openai`. Also picks the embedding model for `search_postings`; with `anthropic` it searches by keyword only. |
+| `FORTUNATELY_MODEL`                    | `qwen3:8b` (Ollama), `claude-haiku-5-5` (Anthropic) | Required for OpenAI.                                                                                                                   |
+| `FORTUNATELY_THINKING`                 | `off`                                               | `on` lets thinking models reason first: slower.                                                                                        |
+| `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` | —                                                   | For those providers.                                                                                                                   |
 
 Add them to `env` in the config. The server checks them at start and says what is missing. It also reads `.env.local`, so an `ANTHROPIC_API_KEY` or `OPENAI_API_KEY` you keep there for evals is used too when you pick that provider.
 

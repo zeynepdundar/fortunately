@@ -81,7 +81,7 @@ describe("buildSheets", () => {
     expect(a[header.indexOf("Must-haves total")]).toBe(2);
     expect(a[header.indexOf("Must-haves missing")]).toBe(1);
     expect(a[header.indexOf("Years asked")]).toBe(4);
-    expect(a[header.indexOf("Section")]).toBe("To decide");
+    expect(a[header.indexOf("Section")]).toBe("New postings");
     expect(row("b")[header.indexOf("Section")]).toBe("In progress");
     expect(row("b")[header.indexOf("Status")]).toBe("Applied");
   });

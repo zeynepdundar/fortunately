@@ -12,6 +12,31 @@ const WIDTH = {
   form: "max-w-2xl",
 } as const;
 
+/** The title block every page starts with, with an optional action on the right. */
+export function PageHeader({
+  title,
+  description,
+  action,
+}: {
+  title: string;
+  description: ReactNode;
+  action?: ReactNode;
+}) {
+  return (
+    <div className="flex flex-wrap items-start justify-between gap-4">
+      <div>
+        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+          {title}
+        </h1>
+        <p className="mt-1.5 text-neutral-600 dark:text-neutral-400">
+          {description}
+        </p>
+      </div>
+      {action}
+    </div>
+  );
+}
+
 /**
  * The page frame: the shared container, with the content left-aligned at one of three
  * widths. `className` sets the content's own layout.

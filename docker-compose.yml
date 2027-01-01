@@ -11,7 +11,8 @@
 
 services:
   db:
-    image: postgres:17-alpine
+    # Postgres 17 with the pgvector extension, for posting search.
+    image: pgvector/pgvector:pg17
     environment:
       POSTGRES_USER: fortunately
       POSTGRES_PASSWORD: fortunately

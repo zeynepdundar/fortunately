@@ -4,6 +4,7 @@
  * cannot read or change another workspace's postings.
  */
 import { PGlite } from "@electric-sql/pglite";
+import { vector } from "@electric-sql/pglite-pgvector";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { simulateReadableStream } from "ai";
@@ -14,13 +15,14 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import * as schema from "@/db/schema";
 import type { McpConfig } from "./config";
 
-const db = drizzle(new PGlite(), { schema });
+const db = drizzle(new PGlite({ extensions: { vector } }), { schema });
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/db", () => ({ isDbEnabled: () => true, getDb: () => db }));
 
 const { createServer } = await import("./server");
 const { NOT_MATCHABLE } = await import("./analyze-tools");
+const { KEYWORD_ONLY } = await import("./search-tool");
 const { saveProfile } = await import("@/lib/persistence/profile");
 
 const POSTING = `Frontend Engineer at Acme in Berlin, Germany. Remote friendly.
@@ -200,6 +202,20 @@ describe("one workspace end to end", () => {
     );
   });
 
+  it("finds the checked posting by search, by keyword without an embedder", async () => {
+    const found = await call(mine, "search_postings", { query: "Go" });
+    expect(found.data.mode).toBe("keyword");
+    expect(found.data.postings).toHaveLength(1);
+    expect(found.data.postings[0].uri).toBe(
+      `fortunately://analyses/${analysisId}`,
+    );
+    expect(found.data.postings[0].passages[0]).toMatchObject({
+      kind: "requirement",
+      text: "Go",
+    });
+    expect(found.text).toContain(KEYWORD_ONLY);
+  });
+
   it("changes the status", async () => {
     await call(mine, "set_status", { analysisId, status: "applied" });
     const { postings } = await listAll(mine);
@@ -241,6 +257,14 @@ describe("another workspace", () => {
     ).toMatchObject({ isError: true, text: NOT_MATCHABLE.not_found });
     const { postings } = await listAll(mine);
     expect(postings[0].status).toBe("applied");
+  });
+
+  it("cannot find the posting by search", async () => {
+    const found = await call(theirs, "search_postings", {
+      query: "React Go GraphQL Frontend Engineer Acme",
+    });
+    expect(found.data.postings).toEqual([]);
+    expect(found.text).toMatch(/^No saved posting matches/);
   });
 
   it("saves its own postings apart, and cannot match them without a CV", async () => {

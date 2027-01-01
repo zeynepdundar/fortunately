@@ -64,6 +64,9 @@ const checked = [
 vi.mock("@/lib/services/analyze", () => ({
   extractAndSave: vi.fn(async () => ({ analysisId: A1, extraction })),
 }));
+vi.mock("@/lib/services/search-postings", () => ({
+  searchPostings: vi.fn(),
+}));
 vi.mock("@/lib/services/match", () => ({
   matchAndSave: vi.fn(async () => ({ status: "ready", matches: checked })),
 }));

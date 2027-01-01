@@ -14,7 +14,7 @@ import { json, NO_DATABASE, toolError } from "./read-tools";
 import type { McpContext } from "./server";
 
 const SECTION_LABEL: Record<StatusGroup, string> = {
-  to_decide: "To decide",
+  to_decide: "New postings",
   in_progress: "In progress",
   closed: "Closed",
 };
@@ -27,7 +27,7 @@ export function registerStatusTool(server: McpServer, { config }: McpContext) {
     "set_status",
     {
       title: "Set application status",
-      description: `Record where the user stands with a posting: new (no decision yet), applied, interview, offer, rejected or skipped. The web app's Postings page moves it to the matching section.
+      description: `Record where the user stands with a posting: new (no decision yet), applied, interview, offer, rejected or skipped. The web app's Job postings page moves it to the matching section.
 Only set a status the user has asked for or confirmed; never decide for them.`,
       inputSchema: {
         analysisId: z
@@ -64,7 +64,7 @@ Only set a status the user has asked for or confirmed; never decide for them.`,
         content: [
           {
             type: "text",
-            text: `${name}: ${STATUS_LABEL[analysis.postingStatus]} → ${STATUS_LABEL[status]}. It is under ${section} on the web app's Postings page.`,
+            text: `${name}: ${STATUS_LABEL[analysis.postingStatus]} → ${STATUS_LABEL[status]}. It is under ${section} on the web app's Job postings page.`,
           },
           ...json({
             analysisId,
